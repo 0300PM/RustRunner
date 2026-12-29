@@ -959,3 +959,25 @@ body {
 .plugin-title {
   font-weight: 600;
 }
+
+.snippet-row {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  margin-bottom: 8px;
+  background: var(--bg-3);
+  font-size: 12px;
+}
+
+.snippet-title {
+  font-weight: 600;
+}
+
+.snippet-code {
+  margin: 6px 0;
+  padding: 6px;
+  border-radius: 4px;
+  background: var(--bg-2);
+  font-size: 11px;
+  overflow-x: auto;
+}

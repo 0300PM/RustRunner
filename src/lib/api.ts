@@ -239,6 +239,13 @@ export interface PluginInfo {
   errors: string[];
 }
 
+export interface Snippet {
+  language: LanguageId;
+  title: string;
+  description: string;
+  code: string;
+}
+
 export interface RunRecord {
   id: string;
   created_at: string;
@@ -269,6 +276,7 @@ export const api = {
   sampleProcessTree: () => invoke<ProcessTreeSample | null>("sample_process_tree"),
   analyzeCode: (request: AnalyzeRequest) => invoke<AnalysisReport>("analyze_code", { request }),
   listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
+  listSnippets: (language: LanguageId) => invoke<Snippet[]>("list_snippets", { language }),
   installPlugin: (fileName: string, content: string) =>
     invoke<PluginInfo>("install_plugin", { fileName, content }),
   listToolchains: () => invoke<ToolchainStatus[]>("list_toolchains"),

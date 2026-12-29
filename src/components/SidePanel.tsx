@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { formatDate, formatMs } from "../lib/format";
-import type { RunRecord } from "../lib/api";
+import type { RunRecord, Snippet } from "../lib/api";
 
 export interface FileNode {
   name: string;
@@ -18,6 +18,8 @@ interface Props {
   onDeleteHistory: (id: string) => void;
   onClearHistory: () => void;
   onRefreshFiles: () => void;
+  snippets: Snippet[];
+  onInsertSnippet: (code: string) => void;
 }
 
 export function SidePanel({
@@ -29,8 +31,10 @@ export function SidePanel({
   onDeleteHistory,
   onClearHistory,
   onRefreshFiles,
+  snippets,
+  onInsertSnippet,
 }: Props) {
-  const [tab, setTab] = useState<"files" | "history">("files");
+  const [tab, setTab] = useState<"files" | "history" | "snippets">("files");
   const [filter, setFilter] = useState("");
 
   const filteredHistory = history.filter(
@@ -55,6 +59,12 @@ export function SidePanel({
         >
           Historia
         </button>
+        <button
+          className={tab === "snippets" ? "active" : ""}
+          onClick={() => setTab("snippets")}
+        >
+          Snippety
+        </button>
       </div>
 
       {tab === "files" ? (
@@ -69,6 +79,20 @@ export function SidePanel({
           {files.length === 0 && (
             <p className="muted">Brak plików. Utwórz nowy projekt lub otwórz plik.</p>
           )}
+        </div>
+      ) : tab === "snippets" ? (
+        <div className="side-content">
+          {snippets.length === 0 && <p className="muted">Brak snippetów dla tego języka.</p>}
+          {snippets.map((sn, i) => (
+            <div key={i} className="snippet-row">
+              <div className="snippet-title">{sn.title}</div>
+              <div className="muted">{sn.description}</div>
+              <pre className="snippet-code">{sn.code}</pre>
+              <button className="ghost small" onClick={() => onInsertSnippet(sn.code)}>
+                Wstaw do edytora
+              </button>
+            </div>
+          ))}
         </div>
       ) : (
         <div className="side-content">

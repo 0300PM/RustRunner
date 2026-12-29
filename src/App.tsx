@@ -9,6 +9,7 @@ import type {
   LanguageId,
   RunRecord,
   Settings,
+  Snippet,
   TestCase,
   TestSuiteResult,
   ToolchainStatus,
@@ -56,6 +57,7 @@ export default function App() {
   const [suite, setSuite] = useState<TestSuiteResult | null>(null);
   const [testsRunning, setTestsRunning] = useState(false);
   const [analysis, setAnalysis] = useState<AnalysisReport | null>(null);
+  const [snippets, setSnippets] = useState<Snippet[]>([]);
   const [analysisRunning, setAnalysisRunning] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [projectDir, setProjectDir] = useState<string | null>(null);
@@ -322,6 +324,34 @@ export default function App() {
     [buildRequest],
   );
 
+  useEffect(() => {
+    if (!activeTab) {
+      setSnippets([]);
+      return;
+    }
+    let cancelled = false;
+    api
+      .listSnippets(activeTab.language)
+      .then((list) => {
+        if (!cancelled) setSnippets(list);
+      })
+      .catch(() => {
+        if (!cancelled) setSnippets([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeTab]);
+
+  const handleInsertSnippet = useCallback(
+    (code: string) => {
+      if (!activeTab) return;
+      updateTab(activeTab.id, { code, dirty: true });
+      setStatusMessage("Wstawiono snippet do edytora");
+    },
+    [activeTab, updateTab],
+  );
+
   const handleRunAnalysis = useCallback(async () => {
     if (!activeTab) return;
     setAnalysisRunning(true);
@@ -506,6 +536,8 @@ export default function App() {
             onDeleteHistory={handleDeleteHistory}
             onClearHistory={handleClearHistory}
             onRefreshFiles={() => projectDir && refreshFiles(projectDir)}
+            snippets={snippets}
+            onInsertSnippet={handleInsertSnippet}
           />
         </div>
         <div
