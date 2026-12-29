@@ -7,6 +7,7 @@ pub mod plugins;
 pub mod process;
 pub mod runners;
 pub mod security;
+pub mod testlab;
 pub mod ui;
 
 use tauri::Manager;
