@@ -8,6 +8,8 @@ import type {
   LanguageId,
   RunRecord,
   Settings,
+  TestCase,
+  TestSuiteResult,
   ToolchainStatus,
 } from "./lib/api";
 import { LANGUAGES, languageById, languageInfo } from "./lib/languages";
@@ -50,6 +52,8 @@ export default function App() {
   const [bench, setBench] = useState<BenchmarkResult[]>([]);
   const [running, setRunning] = useState(false);
   const [benchRunning, setBenchRunning] = useState(false);
+  const [suite, setSuite] = useState<TestSuiteResult | null>(null);
+  const [testsRunning, setTestsRunning] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [projectDir, setProjectDir] = useState<string | null>(null);
   const [files, setFiles] = useState<FileNode[]>([]);
@@ -288,7 +292,7 @@ export default function App() {
     if (!request) return;
     setBenchRunning(true);
     try {
-      const res = await api.runBenchmark({ ...request, repetitions });
+      const res = await api.runBenchmark({ ...request, repetitions, warmup_runs: 0, delay_ms: 0 });
       setBench((prev) => [...prev, res]);
     } catch (err) {
       setStatusMessage(`Benchmark nie powiódł się: ${String(err)}`);
@@ -296,6 +300,45 @@ export default function App() {
       setBenchRunning(false);
     }
   }, [buildRequest, repetitions]);
+
+  const handleRunTests = useCallback(
+    async (cases: TestCase[]) => {
+      const request = buildRequest();
+      if (!request) return;
+      setTestsRunning(true);
+      try {
+        const res = await api.runTests({ ...request, cases });
+        setSuite(res);
+      } catch (err) {
+        setStatusMessage(`Testy nie powiodły się: ${String(err)}`);
+      } finally {
+        setTestsRunning(false);
+      }
+    },
+    [buildRequest],
+  );
+
+  const handleExportTests = useCallback(async () => {
+    if (!suite) return;
+    try {
+      const rows = suite.results
+        .map(
+          (r) =>
+            `<tr><td>${r.name}</td><td>${r.passed ? "PASS" : "FAIL"}</td><td>${r.duration_ms.toFixed(3)}</td><td>${r.message}</td></tr>`,
+        )
+        .join("");
+      const html = `<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>RustRunner — raport testów</title></head><body><h1>Raport testów</h1><p>${suite.passed}/${suite.total} zaliczonych</p><table border="1"><thead><tr><th>Test</th><th>Status</th><th>Czas (ms)</th><th>Komunikat</th></tr></thead><tbody>${rows}</tbody></table></body></html>`;
+      const target = await save({
+        defaultPath: "raport-testow.html",
+        filters: [{ name: "HTML", extensions: ["html"] }],
+      });
+      if (!target) return;
+      await invoke("write_text_file", { path: target, content: html });
+      setStatusMessage(`Wyeksportowano: ${target}`);
+    } catch (err) {
+      setStatusMessage(`Eksport nie powiódł się: ${String(err)}`);
+    }
+  }, [suite]);
 
   const handleExport = useCallback(
     async (format: "csv" | "json" | "html") => {
@@ -490,6 +533,10 @@ export default function App() {
               onMemoryLimitChange={setMemoryLimitMb}
               repetitions={repetitions}
               onRepetitionsChange={setRepetitions}
+              suite={suite}
+              testsRunning={testsRunning}
+              onRunTests={handleRunTests}
+              onExportTests={handleExportTests}
             />
           </div>
         </main>

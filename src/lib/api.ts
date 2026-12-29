@@ -57,6 +57,7 @@ export interface RunRequest {
   timeout_ms: number;
   memory_limit_mb: number;
   sandbox: boolean;
+  security_profile?: string | null;
 }
 
 export interface BenchmarkStats {
@@ -88,9 +89,12 @@ export interface BenchmarkRequest {
   args: string[];
   stdin: string;
   repetitions: number;
+  warmup_runs: number;
+  delay_ms: number;
   timeout_ms: number;
   memory_limit_mb: number;
   sandbox: boolean;
+  security_profile?: string | null;
 }
 
 export interface ToolchainStatus {
@@ -112,6 +116,60 @@ export interface Settings {
   projects_dir: string;
   compiler_paths: Record<string, string>;
   sandbox_enabled: boolean;
+}
+
+export interface TestCase {
+  name: string;
+  input: string;
+  expected_output: string;
+  timeout_ms?: number | null;
+  memory_limit_mb?: number | null;
+  args: string[];
+}
+
+export interface TestResult {
+  name: string;
+  passed: boolean;
+  expected: string;
+  actual: string;
+  exit_code: number | null;
+  timed_out: boolean;
+  duration_ms: number;
+  message: string;
+}
+
+export interface TestSuiteResult {
+  total: number;
+  passed: number;
+  failed: number;
+  results: TestResult[];
+}
+
+export interface TestLabRequest {
+  language: LanguageId;
+  code: string;
+  file_name?: string | null;
+  cases: TestCase[];
+  timeout_ms: number;
+  memory_limit_mb: number;
+  sandbox: boolean;
+  security_profile?: string | null;
+}
+
+export interface ProfileLimits {
+  memory_limit_mb: number;
+  cpu_limit_percent: number;
+  file_access: string;
+  network: string;
+  environment_isolated: boolean;
+  isolate_children: boolean;
+}
+
+export interface ProfileInfo {
+  id: string;
+  description: string;
+  warning: string;
+  limits: ProfileLimits;
 }
 
 export interface RunRecord {
@@ -139,6 +197,8 @@ export const api = {
   stopRun: () => invoke<boolean>("stop_run"),
   runBenchmark: (request: BenchmarkRequest) =>
     invoke<BenchmarkResult>("run_benchmark", { request }),
+  runTests: (request: TestLabRequest) => invoke<TestSuiteResult>("run_tests", { request }),
+  listSecurityProfiles: () => invoke<ProfileInfo[]>("list_security_profiles"),
   listToolchains: () => invoke<ToolchainStatus[]>("list_toolchains"),
   getSettings: () => invoke<Settings>("get_settings"),
   updateSettings: (settings: Settings) => invoke<Settings>("update_settings", { settings }),

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { formatMs, formatMb, formatPercent } from "../lib/format";
-import type { BenchmarkResult, ExecutionResult } from "../lib/api";
+import { TestLabPanel } from "./TestLabPanel";
+import type { BenchmarkResult, ExecutionResult, TestCase, TestSuiteResult } from "../lib/api";
 
 interface Props {
   result: ExecutionResult | null;
@@ -18,9 +19,13 @@ interface Props {
   onMemoryLimitChange: (v: number) => void;
   repetitions: number;
   onRepetitionsChange: (v: number) => void;
+  suite: TestSuiteResult | null;
+  testsRunning: boolean;
+  onRunTests: (cases: TestCase[]) => void;
+  onExportTests: () => void;
 }
 
-type BottomTab = "console" | "errors" | "build" | "benchmark" | "performance" | "io";
+type BottomTab = "console" | "errors" | "build" | "benchmark" | "performance" | "io" | "tests";
 
 export function BottomPanel({
   result,
@@ -38,6 +43,10 @@ export function BottomPanel({
   onMemoryLimitChange,
   repetitions,
   onRepetitionsChange,
+  suite,
+  testsRunning,
+  onRunTests,
+  onExportTests,
 }: Props) {
   const [tab, setTab] = useState<BottomTab>("console");
   const output = result?.output ?? null;
@@ -70,6 +79,7 @@ export function BottomPanel({
         <BottomTabButton id="benchmark" label="Benchmark" current={tab} onClick={setTab} />
         <BottomTabButton id="performance" label="Performance" current={tab} onClick={setTab} />
         <BottomTabButton id="io" label="Input" current={tab} onClick={setTab} />
+        <BottomTabButton id="tests" label="Test Lab" current={tab} onClick={setTab} />
       </div>
       <div className="bottom-body">
         {tab === "console" && (
@@ -167,6 +177,14 @@ export function BottomPanel({
               value={output ? (output.sandbox_applied ? "aktywny" : "brak izolacji") : "—"}
             />
           </div>
+        )}
+        {tab === "tests" && (
+          <TestLabPanel
+            suite={suite}
+            running={testsRunning}
+            onRun={onRunTests}
+            onExport={onExportTests}
+          />
         )}
         {tab === "io" && (
           <div className="io-pane">
