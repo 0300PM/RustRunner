@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Settings, ToolchainStatus } from "../lib/api";
 import { LANGUAGES } from "../lib/languages";
 import { PluginsPanel } from "./PluginsPanel";
+import { BackupSection } from "./BackupSection";
 
 interface Props {
   settings: Settings;
@@ -156,6 +157,10 @@ export function SettingsModal({ settings, toolchains, onClose, onSave }: Props) 
         </div>
       </div>
       <div className="settings-section">
+    <h3>Kopie zapasowe</h3>
+    <BackupSection onRestored={onSave} />
+  </div>
+  <div className="settings-section">
     <h3>Pluginy</h3>
     <PluginsPanel />
   </div>

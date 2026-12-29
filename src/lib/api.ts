@@ -397,6 +397,9 @@ export const api = {
   listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
   listSnippets: (language: LanguageId) => invoke<Snippet[]>("list_snippets", { language }),
   analyzeProject: (root: string) => invoke<ProjectProfile>("analyze_project", { root }),
+  createConfigBackup: () => invoke<string>("create_config_backup"),
+  listConfigBackups: () => invoke<string[]>("list_config_backups"),
+  restoreConfigBackup: (path: string) => invoke<Settings>("restore_config_backup", { path }),
   runPerflab: (
     language: LanguageId,
     code: string,
