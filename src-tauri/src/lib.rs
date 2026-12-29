@@ -42,6 +42,9 @@ pub fn run() {
             ui::commands::delete_history_entry,
             ui::commands::clear_history,
             ui::commands::export_benchmark,
+            ui::commands::read_text_file,
+            ui::commands::write_text_file,
+            ui::commands::list_directory,
             ui::commands::detect_language
         ])
         .run(tauri::generate_context!())

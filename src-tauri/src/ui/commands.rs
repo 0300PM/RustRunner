@@ -146,6 +146,21 @@ pub fn export_benchmark(payload: ExportPayload) -> CmdResult<String> {
 }
 
 #[tauri::command]
+pub fn read_text_file(path: String) -> CmdResult<String> {
+    crate::core::files::read_text_file(&path).map_err(to_string_err)
+}
+
+#[tauri::command]
+pub fn write_text_file(path: String, content: String) -> CmdResult<()> {
+    crate::core::files::write_text_file(&path, &content).map_err(to_string_err)
+}
+
+#[tauri::command]
+pub fn list_directory(path: String) -> CmdResult<Vec<crate::core::files::FsEntry>> {
+    crate::core::files::list_directory(&path).map_err(to_string_err)
+}
+
+#[tauri::command]
 pub fn detect_language(path: String) -> Option<String> {
     runners::Language::from_path(std::path::Path::new(&path)).map(|l| l.id().to_string())
 }
