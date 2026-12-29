@@ -142,6 +142,18 @@ impl ProcessRegistry {
     pub fn last_active_id(&self) -> Option<u64> {
         self.running.lock().ok()?.keys().max().copied()
     }
+
+    pub fn active_pid(&self) -> Option<u32> {
+        let map = self.running.lock().ok()?;
+        for process in map.values() {
+            if let Ok(child) = process.child.lock() {
+                if let Some(pid) = child.id() {
+                    return Some(pid);
+                }
+            }
+        }
+        None
+    }
 }
 
 pub struct CommandSpec<'a> {

@@ -1,3 +1,5 @@
+pub mod procmon;
+
 use std::sync::Mutex;
 
 use serde::{Deserialize, Serialize};
