@@ -80,6 +80,74 @@ async fn stepping_produces_new_frames() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+fn lldb_dap_available() -> bool {
+    ["lldb-dap", "lldb-vscode"].iter().any(|tool| {
+        std::process::Command::new(tool)
+            .arg("--version")
+            .output()
+            .map(|o| o.status.success())
+            .unwrap_or(false)
+    })
+}
+
+#[tokio::test]
+async fn native_debugger_stops_on_breakpoint() {
+    if !lldb_dap_available() {
+        return;
+    }
+    let Some(compiler) = ["cc", "clang", "gcc"].iter().find(|c| {
+        std::process::Command::new(c)
+            .arg("--version")
+            .output()
+            .map(|o| o.status.success())
+            .unwrap_or(false)
+    }) else {
+        return;
+    };
+
+    let dir_path = std::env::temp_dir().join(format!("rustrunner-native-{}", std::process::id()));
+    std::fs::create_dir_all(&dir_path).expect("mkdir");
+    let dir = dir_path.as_path();
+    let source = dir.join("main.c");
+    std::fs::write(
+        &source,
+        "int add(int a, int b) { return a + b; }\nint main(void) {\n  int x = 5;\n  int y = add(x, 7);\n  return y;\n}\n",
+    )
+    .expect("write");
+    let binary = dir.join(if cfg!(windows) { "main.exe" } else { "main" });
+    let status = std::process::Command::new(compiler)
+        .args(["-g", "-O0", "-o"])
+        .arg(&binary)
+        .arg(&source)
+        .status()
+        .expect("compile");
+    assert!(status.success(), "kompilacja przykładu nie powiodła się");
+
+    let adapter = rustrunner_lib::debugger::paths::resolve_adapter(
+        rustrunner_lib::runners::Language::C,
+    )
+    .expect("adapter lldb-dap");
+    let mut session = rustrunner_lib::debugger::native::NativeSession::start(
+        &adapter,
+        rustrunner_lib::debugger::native::NativeKind::Native,
+        &binary,
+        &[],
+        &source,
+        false,
+    )
+    .await
+    .expect("sesja natywna");
+    let breakpoints = session
+        .set_breakpoints(&source, &[4])
+        .await
+        .expect("breakpointy");
+    assert!(!breakpoints.is_empty());
+    session.configuration_done().await.expect("configurationDone");
+    let snapshot = session.wait_stopped(30_000).await.expect("stop");
+    assert!(!snapshot.frames.is_empty(), "brak ramek stosu");
+    session.stop().await;
+}
+
 #[test]
 fn frame_codec_handles_adapter_payloads() {
     let payload = json!({"seq": 3, "type": "event", "event": "stopped", "body": {"reason": "breakpoint"}});
