@@ -1,4 +1,5 @@
 pub mod backup;
+pub mod shortcuts;
 
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
@@ -15,6 +16,8 @@ pub struct Settings {
     pub compiler_paths: std::collections::HashMap<String, String>,
     pub sandbox_enabled: bool,
     pub security_profile: String,
+    #[serde(default)]
+    pub shortcuts: std::collections::BTreeMap<String, String>,
 }
 
 impl Default for Settings {
@@ -30,6 +33,7 @@ impl Default for Settings {
             compiler_paths: std::collections::HashMap::new(),
             sandbox_enabled: true,
             security_profile: "restricted".to_string(),
+            shortcuts: std::collections::BTreeMap::new(),
         }
     }
 }
