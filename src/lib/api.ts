@@ -15,7 +15,9 @@ export type LanguageId =
   | "ruby"
   | "lua"
   | "bash"
-  | "powershell";
+  | "powershell"
+  | "swift"
+  | "zig";
 
 export interface CompileOutput {
   success: boolean;

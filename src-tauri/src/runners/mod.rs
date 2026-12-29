@@ -20,6 +20,8 @@ pub mod powershell;
 pub mod python;
 pub mod ruby;
 pub mod rust;
+pub mod swift;
+pub mod zig;
 pub mod typescript;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -40,6 +42,8 @@ pub enum Language {
     Lua,
     Bash,
     Powershell,
+    Swift,
+    Zig,
 }
 
 impl Language {
@@ -60,6 +64,8 @@ impl Language {
             Language::Lua,
             Language::Bash,
             Language::Powershell,
+            Language::Swift,
+            Language::Zig,
         ]
     }
 
@@ -80,6 +86,8 @@ impl Language {
             Language::Lua => "lua",
             Language::Bash => "bash",
             Language::Powershell => "powershell",
+            Language::Swift => "swift",
+            Language::Zig => "zig",
         }
     }
 
@@ -100,6 +108,8 @@ impl Language {
             Language::Lua => "Lua",
             Language::Bash => "Bash",
             Language::Powershell => "PowerShell",
+            Language::Swift => "Swift",
+            Language::Zig => "Zig",
         }
     }
 
@@ -120,6 +130,8 @@ impl Language {
             Language::Lua => "lua",
             Language::Bash => "sh",
             Language::Powershell => "ps1",
+            Language::Swift => "swift",
+            Language::Zig => "zig",
         }
     }
 
@@ -141,6 +153,8 @@ impl Language {
             "sh" | "bash" => Ok(Language::Bash),
             "ps1" | "pwsh" => Ok(Language::Powershell),
             "lua" => Ok(Language::Lua),
+            "swift" => Ok(Language::Swift),
+            "zig" | "zon" => Ok(Language::Zig),
             _ => Err(AppError::UnknownLanguage(id.to_string())),
         }
     }
@@ -163,6 +177,8 @@ impl Language {
             "lua" => Some(Language::Lua),
             "sh" | "bash" => Some(Language::Bash),
             "ps1" => Some(Language::Powershell),
+            "swift" => Some(Language::Swift),
+            "zig" => Some(Language::Zig),
             _ => None,
         }
     }
@@ -216,6 +232,8 @@ pub fn runner_for(language: Language) -> Box<dyn LanguageRunner> {
         Language::Lua => Box::new(lua::LuaRunner),
         Language::Bash => Box::new(bash::BashRunner),
         Language::Powershell => Box::new(powershell::PowerShellRunner),
+        Language::Swift => Box::new(swift::SwiftRunner),
+        Language::Zig => Box::new(zig::ZigRunner),
     }
 }
 
@@ -268,6 +286,8 @@ pub fn candidate_tools(language: Language) -> Vec<&'static str> {
         Language::Lua => vec!["lua", "lua5.4", "luajit"],
         Language::Bash => vec!["bash"],
         Language::Powershell => vec!["pwsh", "powershell"],
+        Language::Swift => vec!["swiftc"],
+        Language::Zig => vec!["zig"],
     }
 }
 

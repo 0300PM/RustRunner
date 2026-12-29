@@ -63,7 +63,7 @@ const RULES: &[Rule] = &[
     },
 ];
 
-pub fn analyze_source(language: Language, code: &str) -> Vec<Finding> {
+pub fn analyze_source(_language: Language, code: &str) -> Vec<Finding> {
     let mut findings = Vec::new();
     for (index, line) in code.lines().enumerate() {
         for rule in RULES {

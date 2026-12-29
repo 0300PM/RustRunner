@@ -103,6 +103,18 @@ pub fn snippets_for(language: Language) -> Vec<Snippet> {
             description: "minimalny program".into(),
             code: "Write-Output \"Hello, RustRunner!\"\n".into(),
         }],
+        Language::Swift => vec![Snippet {
+            language: id,
+            title: "Hello world".into(),
+            description: "minimalny program".into(),
+            code: "print(\"Hello, RustRunner!\")\n".into(),
+        }],
+        Language::Zig => vec![Snippet {
+            language: id,
+            title: "Hello world".into(),
+            description: "minimalny program".into(),
+            code: "const std = @import(\"std\");\n\npub fn main() void {\n    std.debug.print(\"Hello, RustRunner!\\n\", .{});\n}\n".into(),
+        }],
     }
 }
 

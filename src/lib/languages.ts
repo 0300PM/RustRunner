@@ -114,6 +114,20 @@ export const LANGUAGES: LanguageInfo[] = [
     monaco: "powershell",
     template: `Write-Output "Hello, RustRunner!"\n`,
   },
+  {
+    id: "swift",
+    name: "Swift",
+    extension: "swift",
+    monaco: "swift",
+    template: `print("Hello, RustRunner!")\n`,
+  },
+  {
+    id: "zig",
+    name: "Zig",
+    extension: "zig",
+    monaco: "zig",
+    template: `const std = @import("std");\n\npub fn main() void {\n    std.debug.print("Hello, RustRunner!\\n", .{});\n}\n`,
+  },
 ];
 
 export function languageInfo(id: LanguageId): LanguageInfo {
