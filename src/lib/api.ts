@@ -20,6 +20,15 @@ export type LanguageId =
   | "zig"
   | (string & {});
 
+export interface EditorDiagnostic {
+  line: number;
+  column: number;
+  end_column: number;
+  message: string;
+  severity: string;
+  source: string;
+}
+
 export interface PluginLanguage {
   id: string;
   display_name: string;
@@ -440,6 +449,8 @@ export const api = {
   listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
   listSnippets: (language: LanguageId) => invoke<Snippet[]>("list_snippets", { language }),
   analyzeProject: (root: string) => invoke<ProjectProfile>("analyze_project", { root }),
+  editorDiagnostics: (path: string, content: string) =>
+    invoke<EditorDiagnostic[]>("editor_diagnostics", { path, content }),
   debugStart: (code: string, breakpoints: number[], fileName?: string | null) =>
     invoke<DebugSnapshot>("debug_start", { code, breakpoints, fileName }),
   debugStep: (kind: "over" | "into" | "out") =>

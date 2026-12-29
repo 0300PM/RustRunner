@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { api } from "./lib/api";
 import type {
   AnalysisReport,
+  EditorDiagnostic,
   BenchmarkResult,
   ExecutionResult,
   LanguageId,
@@ -61,6 +62,7 @@ export default function App() {
   const [snippets, setSnippets] = useState<Snippet[]>([]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [breakpoints, setBreakpoints] = useState<number[]>([]);
+  const [diagnostics, setDiagnostics] = useState<EditorDiagnostic[]>([]);
   const [analysisRunning, setAnalysisRunning] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [projectDir, setProjectDir] = useState<string | null>(null);
@@ -378,6 +380,26 @@ export default function App() {
     }
   }, [activeTab]);
 
+  useEffect(() => {
+    if (!activeTab) {
+      setDiagnostics([]);
+      return;
+    }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      void api
+        .editorDiagnostics(activeTab.path ?? activeTab.title, activeTab.code)
+        .then((list) => {
+          if (!cancelled) setDiagnostics(list);
+        })
+        .catch(() => undefined);
+    }, 400);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [activeTab]);
+
   const handleExportTests = useCallback(async () => {
     if (!suite) return;
     try {
@@ -663,6 +685,7 @@ export default function App() {
             onNew={handleNewTab}
             breakpoints={breakpoints}
             onToggleBreakpoint={handleToggleBreakpoint}
+            diagnostics={diagnostics}
           />
           <div
             className="resizer horizontal"

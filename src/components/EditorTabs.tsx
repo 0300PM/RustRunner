@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Editor from "@monaco-editor/react";
 import { LANGUAGES, languageById } from "../lib/languages";
-import type { LanguageId } from "../lib/api";
+import type { EditorDiagnostic, LanguageId } from "../lib/api";
 
 export interface EditorTab {
   id: string;
@@ -24,6 +24,7 @@ interface Props {
   onNew: () => void;
   breakpoints: number[];
   onToggleBreakpoint: (line: number) => void;
+  diagnostics: EditorDiagnostic[];
 }
 
 export function EditorTabs({
@@ -38,6 +39,7 @@ export function EditorTabs({
   onNew,
   breakpoints,
   onToggleBreakpoint,
+  diagnostics,
 }: Props) {
   const active = tabs.find((t) => t.id === activeId) ?? tabs[0];
   const [showHints, setShowHints] = useState(true);
@@ -45,10 +47,16 @@ export function EditorTabs({
   const breakpointHandler = useRef(onToggleBreakpoint);
   breakpointHandler.current = onToggleBreakpoint;
   const breakpointRenderer = useRef<((lines: number[]) => void) | null>(null);
+  const markerRenderer = useRef<((list: EditorDiagnostic[]) => void) | null>(null);
+  const monacoRef = useRef<unknown>(null);
 
   useEffect(() => {
     breakpointRenderer.current?.(breakpoints);
   }, [breakpoints]);
+
+  useEffect(() => {
+    markerRenderer.current?.(diagnostics);
+  }, [diagnostics]);
 
   useEffect(() => {
     if (editorRef.current && typeof (editorRef.current as { updateOptions: Function }).updateOptions === "function") {
@@ -155,6 +163,21 @@ export function EditorTabs({
             };
             breakpointRenderer.current = renderGlyphs;
             renderGlyphs(breakpoints);
+
+            monacoRef.current = monaco;
+            markerRenderer.current = (list: EditorDiagnostic[]) => {
+              const markers = list.map((d) => ({
+                severity: monaco.MarkerSeverity.Warning,
+                message: d.message,
+                startLineNumber: d.line,
+                startColumn: d.column,
+                endLineNumber: d.line,
+                endColumn: Math.max(d.end_column, d.column + 1),
+                source: d.source,
+              }));
+              monaco.editor.setModelMarkers(editor.getModel(), "rustrunner", markers);
+            };
+            markerRenderer.current(diagnostics);
             editor.onMouseDown((event) => {
               const target = event.target as { type?: number; position?: { lineNumber?: number } };
               if (target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN && target.position?.lineNumber) {
