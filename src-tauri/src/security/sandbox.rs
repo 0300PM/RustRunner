@@ -2,6 +2,8 @@ use std::sync::atomic::{AtomicI64, Ordering};
 
 use tokio::process::Command;
 
+use crate::security::profile::SecurityProfile;
+
 static MEMORY_LIMIT_MB: AtomicI64 = AtomicI64::new(0);
 
 #[derive(Debug, Clone)]
@@ -24,6 +26,30 @@ impl SandboxResult {
 pub fn apply(command: &mut Command, memory_limit_mb: u64) -> SandboxResult {
     MEMORY_LIMIT_MB.store(memory_limit_mb as i64, Ordering::SeqCst);
     platform::apply(command, memory_limit_mb)
+}
+
+pub fn apply_profile(
+    command: &mut Command,
+    profile: SecurityProfile,
+    requested_memory_mb: u64,
+) -> SandboxResult {
+    let limits = profile.limits();
+    let memory = limits.effective_memory_mb(requested_memory_mb);
+    MEMORY_LIMIT_MB.store(memory as i64, Ordering::SeqCst);
+    if limits.environment_isolated {
+        for key in ["HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "NO_PROXY"] {
+            command.env_remove(key);
+        }
+        command.env("RUSTRUNNER_SANDBOX", profile.id());
+    }
+    let mut result = platform::apply(command, memory);
+    if limits.network == crate::security::profile::NetworkPolicy::Blocked {
+        result.note = format!("{}; sieć: zablokowana politycznie (brak wymuszenia na poziomie OS)", result.note);
+    }
+    if !result.applied {
+        result.note = format!("{} {}", profile.warning(), result.note);
+    }
+    result
 }
 
 pub fn current_memory_limit_mb() -> u64 {
@@ -83,6 +109,22 @@ mod platform {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn profile_sets_memory_and_note() {
+        let mut command = Command::new("echo");
+        let result = apply_profile(&mut command, SecurityProfile::Sandbox, 1024);
+        assert_eq!(current_memory_limit_mb(), 256);
+        assert!(result.note.contains("sieć"));
+    }
+
+    #[test]
+    fn trusted_profile_has_no_effective_limit() {
+        let mut command = Command::new("echo");
+        let result = apply_profile(&mut command, SecurityProfile::Trusted, 64);
+        assert_eq!(current_memory_limit_mb(), 64);
+        assert!(!result.note.contains("zablokowana"));
+    }
 
     #[test]
     fn unsupported_result_is_explicit() {
