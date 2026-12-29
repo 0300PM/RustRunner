@@ -71,6 +71,7 @@ pub fn run() {
             ui::commands::list_security_profiles,
             ui::commands::sample_process_tree,
             ui::commands::list_toolchains,
+            ui::commands::list_plugin_languages,
             ui::commands::get_settings,
             ui::commands::update_settings,
             ui::commands::list_history,

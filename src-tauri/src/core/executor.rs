@@ -57,6 +57,111 @@ pub fn prepare(
     })
 }
 
+pub struct PluginArtifacts {
+    pub temp_dir: tempfile::TempDir,
+    pub source_path: PathBuf,
+    pub plan: CompilePlan,
+    pub language: crate::runners::PluginLanguage,
+}
+
+pub fn prepare_plugin(
+    language: &crate::runners::PluginLanguage,
+    code: &str,
+    file_name: Option<&str>,
+    compiler_paths: &std::collections::HashMap<String, String>,
+) -> AppResult<PluginArtifacts> {
+    let provider = crate::runners::provider::PluginLanguageProvider::new(language.clone());
+    let tool = provider
+        .detect(compiler_paths)
+        .ok_or_else(|| AppError::MissingToolchain {
+            language: language.display_name.clone(),
+            tool: language.tool.clone(),
+        })?;
+    let temp_dir = tempfile::tempdir().map_err(AppError::Io)?;
+    let name = file_name
+        .map(|n| n.to_string())
+        .filter(|n| !n.trim().is_empty())
+        .unwrap_or_else(|| format!("main.{}", language.extension));
+    let source_path = temp_dir.path().join(name);
+    std::fs::write(&source_path, code).map_err(AppError::Io)?;
+    provider.validate(&source_path)?;
+    let plan = provider.build_plan(&source_path, &tool.to_string_lossy(), temp_dir.path())?;
+    Ok(PluginArtifacts {
+        temp_dir,
+        source_path,
+        plan,
+        language: language.clone(),
+    })
+}
+
+pub async fn run_plugin(
+    registry: Arc<ProcessRegistry>,
+    request: RunRequest,
+    language: &crate::runners::PluginLanguage,
+    compiler_paths: &std::collections::HashMap<String, String>,
+) -> AppResult<ExecutionResult> {
+    let artifacts = prepare_plugin(language, &request.code, request.file_name.as_deref(), compiler_paths)?;
+    let compile = if language.needs_compile {
+        let output = process::compile(
+            &artifacts.plan.program,
+            &artifacts.plan.args,
+            artifacts.temp_dir.path(),
+            120_000,
+        )
+        .await?;
+        if !output.success {
+            return Ok(ExecutionResult {
+                run_id: Uuid::new_v4().to_string(),
+                language: language.id.clone(),
+                file_name: file_name_of(&artifacts.source_path),
+                compile: Some(output),
+                output: None,
+                success: false,
+                error: Some("kompilacja nie powiodła się".to_string()),
+            });
+        }
+        Some(output)
+    } else {
+        None
+    };
+
+    let mut args = artifacts.plan.runtime_args.clone();
+    args.extend(request.args.clone());
+    let (output, _) = process::execute(
+        registry,
+        CommandSpec {
+            program: &artifacts.plan.runtime_program,
+            args: &args,
+            cwd: artifacts.temp_dir.path(),
+            stdin: Some(&request.stdin),
+            timeout_ms: request.timeout_ms,
+            memory_limit_mb: request.memory_limit_mb,
+            sandbox: request.sandbox,
+            security_profile: request
+                .security_profile
+                .as_deref()
+                .and_then(crate::security::SecurityProfile::from_id),
+        },
+    )
+    .await?;
+    let success = output.exit_code == Some(0) && !output.timed_out && !output.cancelled;
+    Ok(ExecutionResult {
+        run_id: Uuid::new_v4().to_string(),
+        language: language.id.clone(),
+        file_name: file_name_of(&artifacts.source_path),
+        compile,
+        output: Some(output),
+        success,
+        error: None,
+    })
+}
+
+fn file_name_of(path: &std::path::Path) -> String {
+    path.file_name()
+        .map(|f| f.to_string_lossy().to_string())
+        .unwrap_or_default()
+}
+
 pub async fn compile_artifacts(artifacts: &ExecutionArtifacts) -> AppResult<Option<CompileOutput>> {
     let runner = runners::runner_for(artifacts.language);
     if !runner.needs_compile() {

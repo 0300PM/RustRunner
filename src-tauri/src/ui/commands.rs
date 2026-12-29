@@ -27,9 +27,19 @@ pub async fn run_code(
 ) -> CmdResult<ExecutionResult> {
     let compiler_paths = state.settings().compiler_paths;
     let registry = state.registry.clone();
-    let result = executor::run(registry, request, &compiler_paths)
-        .await
-        .map_err(to_string_err)?;
+    let plugin_language = crate::plugins::language::plugin_languages(&crate::plugins::loader::list_plugins(None))
+        .into_iter()
+        .find(|l| l.id == request.language);
+    let result = match plugin_language {
+        Some(language) => {
+            executor::run_plugin(registry, request, &language, &compiler_paths)
+                .await
+                .map_err(to_string_err)?
+        }
+        None => executor::run(registry, request, &compiler_paths)
+            .await
+            .map_err(to_string_err)?,
+    };
     let summary = executor::summarize(&result);
     let _ = state.database.insert_run(&summary);
     Ok(result)
@@ -533,10 +543,24 @@ pub struct ProfileInfo {
 #[tauri::command]
 pub fn list_toolchains(state: State<'_, Arc<AppState>>) -> Vec<ToolchainStatus> {
     let settings = state.settings();
-    runners::Language::all()
+    let mut list: Vec<ToolchainStatus> = runners::Language::all()
         .iter()
         .map(|lang| runners::toolchain_status(*lang, &settings.compiler_paths))
-        .collect()
+        .collect();
+    let plugin_languages =
+        crate::plugins::language::plugin_languages(&crate::plugins::loader::list_plugins(None));
+    for language in &plugin_languages {
+        list.push(crate::plugins::language::toolchain_status(
+            language,
+            &settings.compiler_paths,
+        ));
+    }
+    list
+}
+
+#[tauri::command]
+pub fn list_plugin_languages() -> Vec<runners::PluginLanguage> {
+    crate::plugins::language::plugin_languages(&crate::plugins::loader::list_plugins(None))
 }
 
 #[tauri::command]
