@@ -104,6 +104,32 @@ pub async fn run_tests(
         .map_err(to_string_err)
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AnalyzeRequest {
+    pub language: String,
+    pub code: String,
+    pub file_name: Option<String>,
+}
+
+#[tauri::command]
+pub async fn analyze_code(
+    state: State<'_, Arc<AppState>>,
+    request: AnalyzeRequest,
+) -> CmdResult<crate::analyzer::AnalysisReport> {
+    let language = runners::Language::from_id(&request.language).map_err(to_string_err)?;
+    let compiler_paths = state.settings().compiler_paths;
+    let artifacts = executor::prepare(
+        language,
+        &request.code,
+        request.file_name.as_deref(),
+        &compiler_paths,
+    )
+    .map_err(to_string_err)?;
+    crate::analyzer::tools::analyze(language, &request.code, &artifacts.source_path, 60_000)
+        .await
+        .map_err(to_string_err)
+}
+
 #[tauri::command]
 pub fn sample_process_tree(state: State<'_, Arc<AppState>>) -> Option<crate::monitor::procmon::ProcessTreeSample> {
     let pid = state.registry.active_pid()?;
