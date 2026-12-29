@@ -491,6 +491,32 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [handleRun, handleBuild, handleSave, handleOpen, handleNewTab]);
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const mod = e.ctrlKey || e.metaKey;
+      if (!mod || !e.shiftKey) return;
+      const key = e.key.toLowerCase();
+      if (key === "b") {
+        e.preventDefault();
+        void handleBenchmark();
+      } else if (key === "a") {
+        e.preventDefault();
+        void handleRunAnalysis();
+      } else if (key === "t") {
+        e.preventDefault();
+        void handleRunTests([]);
+      } else if (key === "f") {
+        e.preventDefault();
+        setStatusMessage("Wyszukiwanie: zakładka „Szukaj” w panelu bocznym");
+      } else if (key === "s") {
+        e.preventDefault();
+        void handleSave();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [handleBenchmark, handleRunAnalysis, handleRunTests, handleSave]);
+
   const handlePaletteCommand = useCallback(
     (id: string) => {
       switch (id) {
