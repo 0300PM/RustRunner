@@ -473,6 +473,21 @@ pub fn watch_snapshot(root: String) -> CmdResult<crate::automation::WatchState> 
 }
 
 #[tauri::command]
+pub async fn watch_once(
+    root: String,
+    previous: crate::automation::WatchState,
+    timeout_ms: Option<u64>,
+) -> CmdResult<crate::automation::WatchRun> {
+    let path = std::path::Path::new(&root);
+    let pipeline = crate::automation::load_pipeline(path)
+        .map_err(to_string_err)?
+        .ok_or_else(|| "brak pipeline w katalogu projektu".to_string())?;
+    crate::automation::watch_once(path, &previous, &pipeline, timeout_ms.unwrap_or(120_000))
+        .await
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
 pub fn search_in_project(
     root: String,
     query: crate::core::search::SearchQuery,

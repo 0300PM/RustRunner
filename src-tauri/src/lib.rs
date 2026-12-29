@@ -64,6 +64,7 @@ pub fn run() {
             ui::commands::load_pipeline,
             ui::commands::save_pipeline,
             ui::commands::watch_snapshot,
+            ui::commands::watch_once,
             ui::commands::search_in_project,
             ui::commands::list_palette_commands,
             ui::commands::list_benchmark_sets,
