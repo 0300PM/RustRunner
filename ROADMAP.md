@@ -86,10 +86,15 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 
 | Zadanie | Status | Uwagi |
 |---|---|---|
-| Breakpointy i punkty przerwania | BLOCKED | brak wpięcia DAP/pdb — wymaga protokołu debugera |
-| Step over/into/out | BLOCKED | wymaga DAP |
-| Stos wywołań | BLOCKED | wymaga DAP |
-| Podgląd zmiennych | BLOCKED | wymaga DAP |
+| Klient DAP (ramki Content-Length, stdio) | COMPLETED | `debugger/dap.rs` |
+| Sesja debugowania Python (debugpy) | COMPLETED | `debugger/session.rs` |
+| Breakpointy | COMPLETED | `setBreakpoints`, weryfikacja przez adapter |
+| Step over/into/out | COMPLETED | komendy `next`/`stepIn`/`stepOut` |
+| Stos wywołań | COMPLETED | `stackTrace` |
+| Podgląd zmiennych | COMPLETED | `scopes` + `variables` |
+| Zakładka Debugger | COMPLETED | `DebugPanel.tsx` |
+| Adaptery DAP dla innych języków | TODO | `debug_capability` jawnie raportuje brak |
+| Edytor: klikalne breakpointy w Monaco | TODO | na razie lista numerów linii w panelu |
 
 ## FAZA 9 — Code Analyzer
 
@@ -161,11 +166,11 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 
 - Windows: brak pełnej izolacji procesu (brak Job Objects) — aplikacja to komunikuje.
 - Brak gotowych przykładów kodu i szablonów projektów.
-- Debugger (faza 8) wymaga wpięcia protokołu DAP — obecnie brak.
+- Debugger działa tylko dla Pythona i wymaga pakietu `debugpy` w środowisku użytkownika (brak → czytelny błąd).
 
 ## Plan kolejnych aktualizacji
 
-1. Faza 8: debugger przez DAP (breakpointy, step, stos, zmienne).
-2. Faza 10: dynamiczna rejestracja języków z pluginów.
-3. Faza 11: Command Palette i globalne wyszukiwanie.
-4. Faza 13: Automation Engine (pipeline, watch mode).
+1. Adaptery DAP dla kolejnych języków (lldb-dap, delve).
+2. Klikalne breakpointy w edytorze Monaco.
+3. Faza 10: dynamiczna rejestracja języków z pluginów.
+4. Faza 13: pętla watch-mode w tle.
