@@ -173,6 +173,26 @@ export interface ProfileInfo {
   limits: ProfileLimits;
 }
 
+export interface ProcessSample {
+  pid: number;
+  name: string;
+  memory_mb: number;
+  cpu_percent: number;
+  threads: number;
+  children: number;
+  run_time_secs: number;
+  disk_read_mb: number;
+  disk_write_mb: number;
+}
+
+export interface ProcessTreeSample {
+  root: ProcessSample | null;
+  children: ProcessSample[];
+  total_memory_mb: number;
+  total_cpu_percent: number;
+  alerts: string[];
+}
+
 export interface RunRecord {
   id: string;
   created_at: string;
@@ -200,6 +220,7 @@ export const api = {
     invoke<BenchmarkResult>("run_benchmark", { request }),
   runTests: (request: TestLabRequest) => invoke<TestSuiteResult>("run_tests", { request }),
   listSecurityProfiles: () => invoke<ProfileInfo[]>("list_security_profiles"),
+  sampleProcessTree: () => invoke<ProcessTreeSample | null>("sample_process_tree"),
   listToolchains: () => invoke<ToolchainStatus[]>("list_toolchains"),
   getSettings: () => invoke<Settings>("get_settings"),
   updateSettings: (settings: Settings) => invoke<Settings>("update_settings", { settings }),

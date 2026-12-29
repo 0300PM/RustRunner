@@ -894,3 +894,13 @@ body {
 .ok-text {
   color: var(--green);
 }
+
+.alert-row {
+  margin-top: 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  color: var(--red);
+  font-size: 11px;
+}
