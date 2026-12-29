@@ -473,6 +473,46 @@ pub fn watch_snapshot(root: String) -> CmdResult<crate::automation::WatchState> 
 }
 
 #[tauri::command]
+pub fn load_schedule(root: String) -> crate::automation::schedule::Schedule {
+    crate::automation::schedule::load(std::path::Path::new(&root))
+}
+
+#[tauri::command]
+pub fn save_schedule(
+    root: String,
+    schedule: crate::automation::schedule::Schedule,
+) -> CmdResult<String> {
+    crate::automation::schedule::save(std::path::Path::new(&root), &schedule)
+        .map(|p| p.to_string_lossy().to_string())
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
+pub async fn run_due_schedules(
+    root: String,
+    timeout_ms: Option<u64>,
+) -> CmdResult<Vec<crate::automation::PipelineOutcome>> {
+    let path = std::path::Path::new(&root);
+    let pipeline = crate::automation::load_pipeline(path)
+        .map_err(to_string_err)?
+        .ok_or_else(|| "brak pipeline w katalogu projektu".to_string())?;
+    let mut schedule = crate::automation::schedule::load(path);
+    let now_minutes = (chrono::Utc::now().timestamp() / 60) as u64;
+    let mut outcomes = Vec::new();
+    for entry in schedule.entries.iter_mut() {
+        if crate::automation::schedule::due(entry, now_minutes) {
+            let outcome = crate::automation::run_pipeline(&pipeline, path, timeout_ms.unwrap_or(120_000))
+                .await
+                .map_err(to_string_err)?;
+            crate::automation::schedule::mark_run(entry);
+            outcomes.push(outcome);
+        }
+    }
+    crate::automation::schedule::save(path, &schedule).map_err(to_string_err)?;
+    Ok(outcomes)
+}
+
+#[tauri::command]
 pub async fn watch_once(
     root: String,
     previous: crate::automation::WatchState,
