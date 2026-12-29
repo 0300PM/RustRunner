@@ -89,10 +89,34 @@ impl Database {
                 language TEXT NOT NULL,
                 file_name TEXT NOT NULL,
                 payload TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS schema_migrations (
+                version INTEGER PRIMARY KEY,
+                applied_at TEXT NOT NULL
             );",
         )
         .map_err(|e| AppError::Database(e.to_string()))?;
+        conn.execute(
+            "INSERT OR IGNORE INTO schema_migrations (version, applied_at) VALUES (1, ?1)",
+            params![chrono::Utc::now().to_rfc3339()],
+        )
+        .map_err(|e| AppError::Database(e.to_string()))?;
         Ok(())
+    }
+
+    pub fn schema_version(&self) -> AppResult<i64> {
+        let conn = self
+            .connection
+            .lock()
+            .map_err(|_| AppError::Database("brak dostępu do bazy".into()))?;
+        let version: i64 = conn
+            .query_row(
+                "SELECT COALESCE(MAX(version), 0) FROM schema_migrations",
+                [],
+                |row| row.get(0),
+            )
+            .map_err(|e| AppError::Database(e.to_string()))?;
+        Ok(version)
     }
 
     pub fn insert_run(&self, run: &RunSummary) -> AppResult<()> {
@@ -298,6 +322,12 @@ mod tests {
             ..Default::default()
         };
         assert!(db.list_runs(&filter).expect("list").is_empty());
+    }
+
+    #[test]
+    fn records_schema_version() {
+        let db = Database::open_in_memory().expect("db");
+        assert_eq!(db.schema_version().expect("version"), 1);
     }
 
     #[test]
