@@ -12,6 +12,7 @@ pub struct Settings {
     pub projects_dir: String,
     pub compiler_paths: std::collections::HashMap<String, String>,
     pub sandbox_enabled: bool,
+    pub security_profile: String,
 }
 
 impl Default for Settings {
@@ -26,6 +27,7 @@ impl Default for Settings {
             projects_dir: default_projects_dir().to_string_lossy().to_string(),
             compiler_paths: std::collections::HashMap::new(),
             sandbox_enabled: true,
+            security_profile: "restricted".to_string(),
         }
     }
 }

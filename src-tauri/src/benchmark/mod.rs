@@ -24,6 +24,7 @@ pub struct BenchmarkRequest {
     pub timeout_ms: u64,
     pub memory_limit_mb: u64,
     pub sandbox: bool,
+    pub security_profile: Option<String>,
 }
 
 impl Default for BenchmarkRequest {
@@ -40,6 +41,7 @@ impl Default for BenchmarkRequest {
             timeout_ms: 10_000,
             memory_limit_mb: 512,
             sandbox: true,
+            security_profile: None,
         }
     }
 }
@@ -127,6 +129,10 @@ pub async fn run_benchmark(
     }
 
     let compile_time_ms = compile.as_ref().map(|c| c.duration_ms).unwrap_or(0.0);
+    let profile = request
+        .security_profile
+        .as_deref()
+        .and_then(crate::security::SecurityProfile::from_id);
     let repetitions = request.repetitions.clamp(1, 1000);
     let warmup_runs = request.warmup_runs.min(repetitions);
 
@@ -143,6 +149,7 @@ pub async fn run_benchmark(
                 timeout_ms: request.timeout_ms,
                 memory_limit_mb: request.memory_limit_mb,
                 sandbox: request.sandbox,
+                security_profile: profile,
             },
         )
         .await?;
@@ -170,6 +177,7 @@ pub async fn run_benchmark(
                 timeout_ms: request.timeout_ms,
                 memory_limit_mb: request.memory_limit_mb,
                 sandbox: request.sandbox,
+                security_profile: profile,
             },
         )
         .await?;

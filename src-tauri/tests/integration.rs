@@ -22,6 +22,7 @@ async fn runs_python_script_and_captures_stdout() {
         timeout_ms: 10_000,
         memory_limit_mb: 256,
         sandbox: false,
+        security_profile: None,
     };
     let result = executor::run(registry, request, &paths).await.expect("run");
     let output = result.output.expect("output");
@@ -46,6 +47,7 @@ async fn reports_nonzero_exit_code() {
         timeout_ms: 10_000,
         memory_limit_mb: 256,
         sandbox: false,
+        security_profile: None,
     };
     let result = executor::run(registry, request, &paths).await.expect("run");
     let output = result.output.expect("output");
@@ -70,6 +72,7 @@ async fn enforces_timeout() {
         timeout_ms: 400,
         memory_limit_mb: 256,
         sandbox: false,
+        security_profile: None,
     };
     let result = executor::run(registry, request, &paths).await.expect("run");
     let output = result.output.expect("output");
@@ -93,6 +96,7 @@ async fn cancel_stops_running_process() {
         timeout_ms: 30_000,
         memory_limit_mb: 256,
         sandbox: false,
+        security_profile: None,
     };
     let handle = tokio::spawn({
         let paths = paths.clone();
@@ -118,6 +122,7 @@ async fn unknown_language_returns_error() {
         timeout_ms: 1000,
         memory_limit_mb: 128,
         sandbox: false,
+        security_profile: None,
     };
     let result = executor::run(registry, request, &paths).await;
     assert!(result.is_err());
@@ -142,6 +147,7 @@ async fn direct_command_execution_returns_stdout() {
             timeout_ms: 5000,
             memory_limit_mb: 128,
             sandbox: false,
+            security_profile: None,
         },
     )
     .await

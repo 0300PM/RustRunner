@@ -112,6 +112,10 @@ pub async fn run(
             timeout_ms: request.timeout_ms,
             memory_limit_mb: request.memory_limit_mb,
             sandbox: request.sandbox,
+            security_profile: request
+                .security_profile
+                .as_deref()
+                .and_then(crate::security::SecurityProfile::from_id),
         },
     )
     .await?;

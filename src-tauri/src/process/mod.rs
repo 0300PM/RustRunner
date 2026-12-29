@@ -23,6 +23,7 @@ pub struct RunRequest {
     pub timeout_ms: u64,
     pub memory_limit_mb: u64,
     pub sandbox: bool,
+    pub security_profile: Option<String>,
 }
 
 impl Default for RunRequest {
@@ -36,6 +37,7 @@ impl Default for RunRequest {
             timeout_ms: 10_000,
             memory_limit_mb: 512,
             sandbox: true,
+            security_profile: None,
         }
     }
 }
@@ -150,6 +152,7 @@ pub struct CommandSpec<'a> {
     pub timeout_ms: u64,
     pub memory_limit_mb: u64,
     pub sandbox: bool,
+    pub security_profile: Option<crate::security::SecurityProfile>,
 }
 
 pub async fn execute(
@@ -166,13 +169,15 @@ pub async fn execute(
         .stderr(Stdio::piped())
         .kill_on_drop(true);
 
-    let applied = if spec.sandbox {
-        sandbox::apply(&mut command, spec.memory_limit_mb)
-    } else {
+    let applied = if !spec.sandbox {
         sandbox::SandboxResult {
             applied: false,
             note: "Sandbox wyłączony w ustawieniach".to_string(),
         }
+    } else if let Some(profile) = spec.security_profile {
+        sandbox::apply_profile(&mut command, profile, spec.memory_limit_mb)
+    } else {
+        sandbox::apply(&mut command, spec.memory_limit_mb)
     };
 
     let started = std::time::Instant::now();
