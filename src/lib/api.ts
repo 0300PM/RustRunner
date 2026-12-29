@@ -411,6 +411,21 @@ export interface PipelineOutcome {
   steps: StepOutcome[];
 }
 
+export interface DashboardPoint {
+  label: string;
+  value: number;
+}
+
+export interface PerformanceDashboard {
+  runs: number;
+  languages: string[];
+  avg_execution_ms: number;
+  avg_memory_mb: number;
+  peak_memory_mb: number;
+  failure_rate_percent: number;
+  by_language: DashboardPoint[];
+}
+
 export interface ScheduleEntry {
   name: string;
   pipeline: string;
@@ -529,6 +544,7 @@ export const api = {
   savePipeline: (root: string, pipeline: Pipeline) =>
     invoke<string>("save_pipeline", { root, pipeline }),
   watchSnapshot: (root: string) => invoke<WatchState>("watch_snapshot", { root }),
+  performanceDashboard: () => invoke<PerformanceDashboard>("performance_dashboard"),
   loadSchedule: (root: string) => invoke<Schedule>("load_schedule", { root }),
   saveSchedule: (root: string, schedule: Schedule) =>
     invoke<string>("save_schedule", { root, schedule }),

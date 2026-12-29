@@ -1256,3 +1256,51 @@ body {
   width: 140px;
   text-align: right;
 }
+
+.dashboard-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.dashboard-cards {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.dashboard-card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 12px;
+  min-width: 120px;
+}
+
+.dashboard-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dashboard-bar-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 90px;
+  gap: 8px;
+  align-items: center;
+}
+
+.dashboard-bar-track {
+  background: var(--border);
+  border-radius: 4px;
+  height: 10px;
+  overflow: hidden;
+}
+
+.dashboard-bar-fill {
+  background: var(--accent);
+  height: 100%;
+}
