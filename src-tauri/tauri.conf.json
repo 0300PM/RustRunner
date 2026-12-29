@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "rustrunner",
+  "productName": "RustRunner",
   "version": "0.1.0",
   "identifier": "com.rustrunner.app",
   "build": {
@@ -12,9 +12,11 @@
   "app": {
     "windows": [
       {
-        "title": "rustrunner",
-        "width": 800,
-        "height": 600
+        "title": "RustRunner",
+        "width": 1440,
+        "height": 900,
+        "minWidth": 1024,
+        "minHeight": 680
       }
     ],
     "security": {
