@@ -131,6 +131,50 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub fn analyze_project(root: String) -> CmdResult<crate::project::ProjectProfile> {
+    crate::project::analyze_project(std::path::Path::new(&root)).map_err(to_string_err)
+}
+
+#[tauri::command]
+pub fn save_project_profile(
+    root: String,
+    profile: crate::project::ProjectProfile,
+) -> CmdResult<String> {
+    crate::project::save_profile(std::path::Path::new(&root), &profile)
+        .map(|p| p.to_string_lossy().to_string())
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
+pub async fn run_project_command(
+    state: State<'_, Arc<AppState>>,
+    root: String,
+    command: Vec<String>,
+    timeout_ms: Option<u64>,
+) -> CmdResult<crate::process::ProcessOutput> {
+    if command.is_empty() {
+        return Err("pusta komenda".to_string());
+    }
+    let program = command[0].clone();
+    let args = command[1..].to_vec();
+    crate::process::compile(&program, &args, std::path::Path::new(&root), timeout_ms.unwrap_or(120_000))
+        .await
+        .map_err(to_string_err)
+        .map(|out| crate::process::ProcessOutput {
+            stdout: out.stdout,
+            stderr: out.stderr,
+            exit_code: out.exit_code,
+            duration_ms: out.duration_ms,
+            timed_out: false,
+            cancelled: false,
+            peak_memory_mb: 0.0,
+            avg_cpu_percent: 0.0,
+            sandbox_applied: false,
+            sandbox_note: String::new(),
+        })
+}
+
+#[tauri::command]
 pub fn list_snippets(language: String) -> CmdResult<Vec<crate::core::snippets::Snippet>> {
     let lang = runners::Language::from_id(&language).map_err(to_string_err)?;
     Ok(crate::core::snippets::snippets_for(lang))
