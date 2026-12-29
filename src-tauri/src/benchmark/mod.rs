@@ -8,6 +8,7 @@ use crate::process::ProcessRegistry;
 use crate::runners::Language;
 
 pub mod anomaly;
+pub mod trend;
 
 pub use anomaly::{Anomaly, detect as detect_anomalies};
 
