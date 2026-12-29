@@ -11,7 +11,7 @@ pub struct AppState {
     pub settings_path: PathBuf,
     pub database: Database,
     pub registry: Arc<ProcessRegistry>,
-    pub debug_session: crate::debugger::session::SharedSession,
+    pub debug_session: std::sync::Arc<tokio::sync::Mutex<Option<crate::debugger::native::AnySession>>>,
 }
 
 impl AppState {
@@ -24,7 +24,7 @@ impl AppState {
             settings_path: path,
             database,
             registry: ProcessRegistry::new(),
-            debug_session: crate::debugger::session::new_shared_session(),
+            debug_session: std::sync::Arc::new(tokio::sync::Mutex::new(None)),
         }))
     }
 

@@ -232,47 +232,100 @@ pub fn debug_capability(language: String) -> CmdResult<crate::debugger::paths::D
 pub async fn debug_start(
     state: State<'_, Arc<AppState>>,
     code: String,
+    language: Option<String>,
     file_name: Option<String>,
     breakpoints: Vec<u32>,
 ) -> CmdResult<crate::debugger::session::DebugSnapshot> {
     let compiler_paths = state.settings().compiler_paths;
-    let artifacts = executor::prepare(
-        runners::Language::Python,
-        &code,
-        file_name.as_deref(),
-        &compiler_paths,
-    )
-    .map_err(to_string_err)?;
-    let python = crate::runners::resolve_tool(
-        runners::Language::Python,
-        &compiler_paths,
-        &crate::runners::candidate_tools(runners::Language::Python),
-    )
-    .ok_or_else(|| "nie znaleziono Pythona".to_string())?;
+    let lang = match language.as_deref() {
+        Some(id) => runners::Language::from_id(id).map_err(to_string_err)?,
+        None => runners::Language::Python,
+    };
 
-    let mut session = crate::debugger::session::DebugSession::start(
-        &python.to_string_lossy(),
-        &artifacts.source_path,
-    )
-    .await
-    .map_err(to_string_err)?;
-
-    let bps = session
-        .set_breakpoints(&artifacts.source_path, &breakpoints)
-        .await
-        .map_err(to_string_err)?;
-    session
-        .configuration_done()
-        .await
-        .map_err(to_string_err)?;
-    let snapshot = session.wait_stopped(20_000).await.map_err(to_string_err)?;
+    let (session, snapshot) = match lang {
+        runners::Language::Python => {
+            let artifacts = executor::prepare(
+                runners::Language::Python,
+                &code,
+                file_name.as_deref(),
+                &compiler_paths,
+            )
+            .map_err(to_string_err)?;
+            let python = runners::resolve_tool(
+                runners::Language::Python,
+                &compiler_paths,
+                &runners::candidate_tools(runners::Language::Python),
+            )
+            .ok_or_else(|| "nie znaleziono Pythona".to_string())?;
+            let mut session = crate::debugger::session::DebugSession::start(
+                &python.to_string_lossy(),
+                &artifacts.source_path,
+            )
+            .await
+            .map_err(to_string_err)?;
+            let bps = session
+                .set_breakpoints(&artifacts.source_path, &breakpoints)
+                .await
+                .map_err(to_string_err)?;
+            session.configuration_done().await.map_err(to_string_err)?;
+            let snapshot = session.wait_stopped(20_000).await.map_err(to_string_err)?;
+            (
+                crate::debugger::native::AnySession::Python(session),
+                crate::debugger::session::DebugSnapshot {
+                    breakpoints: bps,
+                    ..snapshot
+                },
+            )
+        }
+        other => {
+            let adapter = crate::debugger::paths::resolve_adapter(other)
+                .ok_or_else(|| {
+                    format!(
+                        "brak adaptera DAP dla języka {} — zainstaluj {}",
+                        other.display_name(),
+                        crate::debugger::paths::candidate_adapter_programs(other).join(" lub ")
+                    )
+                })?;
+            let kind = match other {
+                runners::Language::Go => crate::debugger::native::NativeKind::Go,
+                _ => crate::debugger::native::NativeKind::Native,
+            };
+            let artifacts = executor::prepare(other, &code, file_name.as_deref(), &compiler_paths)
+                .map_err(to_string_err)?;
+            let program = match (&artifacts.plan.output_path, kind) {
+                (Some(path), _) => path.clone(),
+                (None, _) => std::path::PathBuf::from(&artifacts.plan.runtime_program),
+            };
+            let args = artifacts.plan.runtime_args.clone();
+            let mut session = crate::debugger::native::NativeSession::start(
+                &adapter,
+                kind,
+                &program,
+                &args,
+                &artifacts.source_path,
+                breakpoints.is_empty(),
+            )
+            .await
+            .map_err(to_string_err)?;
+            let bps = session
+                .set_breakpoints(&artifacts.source_path, &breakpoints)
+                .await
+                .map_err(to_string_err)?;
+            session.configuration_done().await.map_err(to_string_err)?;
+            let snapshot = session.wait_stopped(20_000).await.map_err(to_string_err)?;
+            (
+                crate::debugger::native::AnySession::Native(session),
+                crate::debugger::session::DebugSnapshot {
+                    breakpoints: bps,
+                    ..snapshot
+                },
+            )
+        }
+    };
 
     let mut guard = state.debug_session.lock().await;
     *guard = Some(session);
-    Ok(crate::debugger::session::DebugSnapshot {
-        breakpoints: bps,
-        ..snapshot
-    })
+    Ok(snapshot)
 }
 
 #[tauri::command]
