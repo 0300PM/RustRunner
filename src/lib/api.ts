@@ -411,6 +411,14 @@ export interface PipelineOutcome {
   steps: StepOutcome[];
 }
 
+export interface WatchRun {
+  root: string;
+  changed: boolean;
+  ran: boolean;
+  outcome: PipelineOutcome | null;
+  state: WatchState;
+}
+
 export interface WatchState {
   path: string;
   last_modified: number | null;
@@ -509,6 +517,8 @@ export const api = {
   savePipeline: (root: string, pipeline: Pipeline) =>
     invoke<string>("save_pipeline", { root, pipeline }),
   watchSnapshot: (root: string) => invoke<WatchState>("watch_snapshot", { root }),
+  watchOnce: (root: string, previous: WatchState, timeoutMs?: number) =>
+    invoke<WatchRun>("watch_once", { root, previous, timeoutMs }),
   searchInProject: (root: string, query: SearchQuery) =>
     invoke<SearchHit[]>("search_in_project", { root, query }),
   listPaletteCommands: (query?: string) =>

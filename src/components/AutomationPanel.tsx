@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
-import type { Pipeline, PipelineOutcome } from "../lib/api";
+import type { Pipeline, PipelineOutcome, WatchState } from "../lib/api";
 
 interface Props {
   projectDir: string | null;
@@ -18,6 +18,9 @@ export function AutomationPanel({ projectDir, onOutput }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [stepText, setStepText] = useState("");
+  const [watching, setWatching] = useState(false);
+  const [watchState, setWatchState] = useState<WatchState | null>(null);
+  const [watchLog, setWatchLog] = useState<string[]>([]);
 
   useEffect(() => {
     if (!projectDir) return;
@@ -76,6 +79,43 @@ export function AutomationPanel({ projectDir, onOutput }: Props) {
     }
   }, [projectDir, pipeline, onOutput]);
 
+  useEffect(() => {
+    if (!watching || !projectDir) return;
+    let cancelled = false;
+    let previous: WatchState | null = watchState;
+    const tick = async () => {
+      try {
+        if (!previous) {
+          previous = await api.watchSnapshot(projectDir);
+          if (!cancelled) setWatchState(previous);
+          return;
+        }
+        const run = await api.watchOnce(projectDir, previous);
+        if (cancelled) return;
+        previous = run.state;
+        setWatchState(run.state);
+        if (run.ran && run.outcome) {
+          setWatchLog((prev) => [
+            ...prev.slice(-19),
+            `${new Date().toLocaleTimeString()} ${run.outcome?.success ? "OK" : "BŁĄD"}`,
+          ]);
+          setOutcome(run.outcome);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(String(err));
+          setWatching(false);
+        }
+      }
+    };
+    const timer = window.setInterval(() => void tick(), 1500);
+    void tick();
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [watching, projectDir, watchState]);
+
   if (!projectDir) {
     return <p className="muted">Otwórz katalog projektu, aby zdefiniować pipeline.</p>;
   }
@@ -104,6 +144,24 @@ export function AutomationPanel({ projectDir, onOutput }: Props) {
           Dodaj krok
         </button>
       </div>
+
+      <div className="perflab-row">
+        <button
+          className="btn ghost"
+          disabled={busy || pipeline.steps.length === 0}
+          onClick={() => setWatching((v) => !v)}
+        >
+          {watching ? "Zatrzymaj watch mode" : "Uruchom watch mode"}
+        </button>
+        <span className="muted">
+          {watching
+            ? `Obserwuję katalog (ostatnia zmiana: ${watchState?.last_modified ?? "—"})`
+            : "Watch mode sprawdza zmiany co 1,5 s"}
+        </span>
+      </div>
+      {watchLog.length > 0 && (
+        <div className="muted">Uruchomienia watch: {watchLog.join(" · ")}</div>
+      )}
 
       {pipeline.steps.map((s, i) => (
         <div key={i} className="automation-step">
