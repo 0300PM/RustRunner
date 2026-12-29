@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
 import { formatMs, formatMb, formatPercent } from "../lib/format";
 import { TestLabPanel } from "./TestLabPanel";
-import type { BenchmarkResult, ExecutionResult, TestCase, TestSuiteResult } from "../lib/api";
+import { CodeQualityPanel } from "./CodeQualityPanel";
+import type { AnalysisReport, BenchmarkResult, ExecutionResult, TestCase, TestSuiteResult } from "../lib/api";
 
 interface Props {
   result: ExecutionResult | null;
@@ -23,9 +24,12 @@ interface Props {
   testsRunning: boolean;
   onRunTests: (cases: TestCase[]) => void;
   onExportTests: () => void;
+  analysis: AnalysisReport | null;
+  analysisRunning: boolean;
+  onRunAnalysis: () => void;
 }
 
-type BottomTab = "console" | "errors" | "build" | "benchmark" | "performance" | "io" | "tests";
+type BottomTab = "console" | "errors" | "build" | "benchmark" | "performance" | "io" | "tests" | "quality";
 
 export function BottomPanel({
   result,
@@ -47,6 +51,9 @@ export function BottomPanel({
   testsRunning,
   onRunTests,
   onExportTests,
+  analysis,
+  analysisRunning,
+  onRunAnalysis,
 }: Props) {
   const [tab, setTab] = useState<BottomTab>("console");
   const output = result?.output ?? null;
@@ -80,6 +87,7 @@ export function BottomPanel({
         <BottomTabButton id="performance" label="Performance" current={tab} onClick={setTab} />
         <BottomTabButton id="io" label="Input" current={tab} onClick={setTab} />
         <BottomTabButton id="tests" label="Test Lab" current={tab} onClick={setTab} />
+        <BottomTabButton id="quality" label="Code Quality" current={tab} onClick={setTab} />
       </div>
       <div className="bottom-body">
         {tab === "console" && (
@@ -185,6 +193,9 @@ export function BottomPanel({
             onRun={onRunTests}
             onExport={onExportTests}
           />
+        )}
+        {tab === "quality" && (
+          <CodeQualityPanel report={analysis} running={analysisRunning} onRun={onRunAnalysis} />
         )}
         {tab === "io" && (
           <div className="io-pane">

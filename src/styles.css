@@ -904,3 +904,34 @@ body {
   color: var(--red);
   font-size: 11px;
 }
+
+.quality {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.quality-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.quality-summary {
+  color: var(--muted);
+}
+
+.quality-tools {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quality-tool {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 8px;
+  background: var(--bg-3);
+}

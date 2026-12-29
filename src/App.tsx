@@ -3,6 +3,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import { invoke } from "@tauri-apps/api/core";
 import { api } from "./lib/api";
 import type {
+  AnalysisReport,
   BenchmarkResult,
   ExecutionResult,
   LanguageId,
@@ -54,6 +55,8 @@ export default function App() {
   const [benchRunning, setBenchRunning] = useState(false);
   const [suite, setSuite] = useState<TestSuiteResult | null>(null);
   const [testsRunning, setTestsRunning] = useState(false);
+  const [analysis, setAnalysis] = useState<AnalysisReport | null>(null);
+  const [analysisRunning, setAnalysisRunning] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [projectDir, setProjectDir] = useState<string | null>(null);
   const [files, setFiles] = useState<FileNode[]>([]);
@@ -319,6 +322,23 @@ export default function App() {
     [buildRequest],
   );
 
+  const handleRunAnalysis = useCallback(async () => {
+    if (!activeTab) return;
+    setAnalysisRunning(true);
+    try {
+      const report = await api.analyzeCode({
+        language: activeTab.language,
+        code: activeTab.code,
+        file_name: activeTab.title,
+      });
+      setAnalysis(report);
+    } catch (err) {
+      setStatusMessage(`Analiza nie powiodła się: ${String(err)}`);
+    } finally {
+      setAnalysisRunning(false);
+    }
+  }, [activeTab]);
+
   const handleExportTests = useCallback(async () => {
     if (!suite) return;
     try {
@@ -538,6 +558,9 @@ export default function App() {
               testsRunning={testsRunning}
               onRunTests={handleRunTests}
               onExportTests={handleExportTests}
+              analysis={analysis}
+              analysisRunning={analysisRunning}
+              onRunAnalysis={handleRunAnalysis}
             />
           </div>
         </main>

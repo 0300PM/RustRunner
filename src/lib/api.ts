@@ -193,6 +193,34 @@ export interface ProcessTreeSample {
   alerts: string[];
 }
 
+export interface Finding {
+  rule: string;
+  severity: string;
+  line: number;
+  message: string;
+}
+
+export interface ToolRun {
+  name: string;
+  available: boolean;
+  output: string;
+  exit_code: number | null;
+}
+
+export interface AnalysisReport {
+  language: string;
+  lines: number;
+  findings: Finding[];
+  tools: ToolRun[];
+  summary: string;
+}
+
+export interface AnalyzeRequest {
+  language: LanguageId;
+  code: string;
+  file_name?: string | null;
+}
+
 export interface RunRecord {
   id: string;
   created_at: string;
@@ -221,6 +249,7 @@ export const api = {
   runTests: (request: TestLabRequest) => invoke<TestSuiteResult>("run_tests", { request }),
   listSecurityProfiles: () => invoke<ProfileInfo[]>("list_security_profiles"),
   sampleProcessTree: () => invoke<ProcessTreeSample | null>("sample_process_tree"),
+  analyzeCode: (request: AnalyzeRequest) => invoke<AnalysisReport>("analyze_code", { request }),
   listToolchains: () => invoke<ToolchainStatus[]>("list_toolchains"),
   getSettings: () => invoke<Settings>("get_settings"),
   updateSettings: (settings: Settings) => invoke<Settings>("update_settings", { settings }),
