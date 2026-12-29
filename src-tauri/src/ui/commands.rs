@@ -473,6 +473,35 @@ pub fn watch_snapshot(root: String) -> CmdResult<crate::automation::WatchState> 
 }
 
 #[tauri::command]
+pub async fn run_load_test(
+    state: State<'_, Arc<AppState>>,
+    request: crate::testlab::runner::TestLabRequest,
+    config: crate::testlab::load::LoadTestConfig,
+) -> CmdResult<crate::testlab::load::LoadTestReport> {
+    crate::testlab::load::validate(&config).map_err(to_string_err)?;
+    let cases = crate::testlab::load::expand_cases(&request.cases, &config);
+    let mut durations = Vec::new();
+    let mut passed = 0usize;
+    let compiler_paths = state.settings().compiler_paths;
+    for case in cases {
+        let single = crate::testlab::runner::TestLabRequest {
+            cases: vec![case],
+            ..request.clone()
+        };
+        let suite = crate::testlab::runner::run_suite(state.registry.clone(), single, &compiler_paths)
+            .await
+            .map_err(to_string_err)?;
+        for result in suite.results {
+            durations.push(result.duration_ms);
+            if result.passed {
+                passed += 1;
+            }
+        }
+    }
+    Ok(crate::testlab::load::summarize(&durations, passed))
+}
+
+#[tauri::command]
 pub fn performance_dashboard(
     state: State<'_, Arc<AppState>>,
 ) -> CmdResult<crate::monitor::dashboard::PerformanceDashboard> {
