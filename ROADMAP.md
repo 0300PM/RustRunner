@@ -94,7 +94,8 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Stos wywołań | COMPLETED | `stackTrace` |
 | Podgląd zmiennych | COMPLETED | `scopes` + `variables` |
 | Zakładka Debugger | COMPLETED | `DebugPanel.tsx` |
-| Adaptery DAP dla innych języków | TODO | `debug_capability` jawnie raportuje brak |
+| Adaptery DAP dla C/C++, Rust (lldb-dap) i Go (delve) | COMPLETED | `debugger/native.rs`; brak narzędzia = jawny komunikat |
+| Adaptery DAP dla pozostałych języków | TODO | `debug_capability` jawnie raportuje brak |
 | Edytor: klikalne breakpointy w Monaco | COMPLETED | gutter + `DebugPanel` |
 
 ## FAZA 9 — Code Analyzer
