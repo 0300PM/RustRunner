@@ -221,6 +221,24 @@ export interface AnalyzeRequest {
   file_name?: string | null;
 }
 
+export interface PluginManifest {
+  id: string;
+  name: string;
+  version: string;
+  description: string;
+  languages: string[];
+  tools: string[];
+  permissions: string[];
+  requires: string[];
+}
+
+export interface PluginInfo {
+  manifest: PluginManifest;
+  path: string;
+  enabled: boolean;
+  errors: string[];
+}
+
 export interface RunRecord {
   id: string;
   created_at: string;
@@ -250,6 +268,9 @@ export const api = {
   listSecurityProfiles: () => invoke<ProfileInfo[]>("list_security_profiles"),
   sampleProcessTree: () => invoke<ProcessTreeSample | null>("sample_process_tree"),
   analyzeCode: (request: AnalyzeRequest) => invoke<AnalysisReport>("analyze_code", { request }),
+  listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
+  installPlugin: (fileName: string, content: string) =>
+    invoke<PluginInfo>("install_plugin", { fileName, content }),
   listToolchains: () => invoke<ToolchainStatus[]>("list_toolchains"),
   getSettings: () => invoke<Settings>("get_settings"),
   updateSettings: (settings: Settings) => invoke<Settings>("update_settings", { settings }),

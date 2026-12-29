@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Settings, ToolchainStatus } from "../lib/api";
 import { LANGUAGES } from "../lib/languages";
+import { PluginsPanel } from "./PluginsPanel";
 
 interface Props {
   settings: Settings;
@@ -154,6 +155,10 @@ export function SettingsModal({ settings, toolchains, onClose, onSave }: Props) 
           </button>
         </div>
       </div>
-    </div>
+      <div className="settings-section">
+    <h3>Pluginy</h3>
+    <PluginsPanel />
+  </div>
+</div>
   );
 }
