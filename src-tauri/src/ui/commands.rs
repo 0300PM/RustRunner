@@ -141,6 +141,46 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub fn list_shortcuts(state: State<'_, Arc<AppState>>) -> Vec<crate::config::shortcuts::Shortcut> {
+    let settings = state.settings();
+    crate::config::shortcuts::merge(&settings.shortcuts)
+        .into_iter()
+        .map(|(action, keys)| crate::config::shortcuts::Shortcut { action, keys })
+        .collect()
+}
+
+#[tauri::command]
+pub fn save_shortcut(
+    state: State<'_, Arc<AppState>>,
+    action: String,
+    keys: String,
+) -> CmdResult<Vec<crate::config::shortcuts::Shortcut>> {
+    let normalized = crate::config::shortcuts::normalize(&keys).map_err(to_string_err)?;
+    let mut settings = state.settings();
+    settings.shortcuts.insert(action, normalized);
+    let conflicts = crate::config::shortcuts::conflicts(&crate::config::shortcuts::merge(&settings.shortcuts));
+    if !conflicts.is_empty() {
+        return Err(format!("kolizja skrótów: {}", conflicts.join("; ")));
+    }
+    state.update_settings(settings.clone()).map_err(to_string_err)?;
+    Ok(crate::config::shortcuts::merge(&settings.shortcuts)
+        .into_iter()
+        .map(|(action, keys)| crate::config::shortcuts::Shortcut { action, keys })
+        .collect())
+}
+
+#[tauri::command]
+pub fn reset_shortcuts(state: State<'_, Arc<AppState>>) -> CmdResult<Vec<crate::config::shortcuts::Shortcut>> {
+    let mut settings = state.settings();
+    settings.shortcuts.clear();
+    state.update_settings(settings).map_err(to_string_err)?;
+    Ok(crate::config::shortcuts::default_shortcuts()
+        .into_iter()
+        .map(|(action, keys)| crate::config::shortcuts::Shortcut { action, keys })
+        .collect())
+}
+
+#[tauri::command]
 pub fn record_benchmark_trend(
     language: String,
     file_name: String,
