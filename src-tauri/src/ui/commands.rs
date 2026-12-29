@@ -141,6 +141,36 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub fn record_benchmark_trend(
+    language: String,
+    file_name: String,
+    median_ms: f64,
+    peak_memory_mb: f64,
+) -> CmdResult<crate::benchmark::trend::TrendReport> {
+    let point = crate::benchmark::trend::TrendPoint {
+        label: chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string(),
+        median_ms,
+        peak_memory_mb,
+    };
+    let report = crate::benchmark::trend::build_trend(&language, &file_name, vec![point]);
+    let path = crate::database::database_path()
+        .parent()
+        .map(|p| p.join("benchmark-trends.json"))
+        .unwrap_or_else(|| std::path::PathBuf::from("benchmark-trends.json"));
+    crate::benchmark::trend::record_trend(&path, &report).map_err(to_string_err)?;
+    Ok(report)
+}
+
+#[tauri::command]
+pub fn list_benchmark_trends() -> Vec<crate::benchmark::trend::TrendReport> {
+    let path = crate::database::database_path()
+        .parent()
+        .map(|p| p.join("benchmark-trends.json"))
+        .unwrap_or_else(|| std::path::PathBuf::from("benchmark-trends.json"));
+    crate::benchmark::trend::load_trends(&path)
+}
+
+#[tauri::command]
 pub fn editor_diagnostics(path: String, content: String) -> CmdResult<Vec<crate::core::diagnostics::EditorDiagnostic>> {
     let query = crate::core::search::SearchQuery {
         text: "TODO".to_string(),
