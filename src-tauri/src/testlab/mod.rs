@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::core::error::{AppError, AppResult};
 
+pub mod load;
 pub mod runner;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
