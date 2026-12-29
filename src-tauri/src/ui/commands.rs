@@ -131,6 +131,12 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub fn debug_capability(language: String) -> CmdResult<crate::debugger::paths::DebugCapability> {
+    let lang = runners::Language::from_id(&language).map_err(to_string_err)?;
+    Ok(crate::debugger::paths::capability(lang))
+}
+
+#[tauri::command]
 pub async fn debug_start(
     state: State<'_, Arc<AppState>>,
     code: String,

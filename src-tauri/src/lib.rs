@@ -45,6 +45,7 @@ pub fn run() {
             ui::commands::run_tests,
             ui::commands::analyze_code,
             ui::commands::list_snippets,
+            ui::commands::debug_capability,
             ui::commands::debug_start,
             ui::commands::debug_step,
             ui::commands::debug_continue,
