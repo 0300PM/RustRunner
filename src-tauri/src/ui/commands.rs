@@ -105,6 +105,13 @@ pub async fn run_tests(
 }
 
 #[tauri::command]
+pub fn sample_process_tree(state: State<'_, Arc<AppState>>) -> Option<crate::monitor::procmon::ProcessTreeSample> {
+    let pid = state.registry.active_pid()?;
+    let limit = state.settings().default_memory_limit_mb;
+    Some(crate::monitor::procmon::sample_tree(pid, limit))
+}
+
+#[tauri::command]
 pub fn list_security_profiles() -> Vec<ProfileInfo> {
     SecurityProfile::all()
         .iter()
