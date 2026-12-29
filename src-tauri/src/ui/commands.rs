@@ -131,6 +131,15 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub fn list_palette_commands(query: Option<String>) -> Vec<crate::ui::palette::PaletteCommand> {
+    let commands = crate::ui::palette::builtin_commands();
+    match query {
+        Some(q) => crate::ui::palette::filter_commands(&commands, &q),
+        None => commands,
+    }
+}
+
+#[tauri::command]
 pub fn list_benchmark_sets(
     state: State<'_, Arc<AppState>>,
     limit: Option<u32>,
