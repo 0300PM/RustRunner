@@ -131,6 +131,12 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub fn list_snippets(language: String) -> CmdResult<Vec<crate::core::snippets::Snippet>> {
+    let lang = runners::Language::from_id(&language).map_err(to_string_err)?;
+    Ok(crate::core::snippets::snippets_for(lang))
+}
+
+#[tauri::command]
 pub fn list_plugins() -> Vec<crate::plugins::PluginInfo> {
     crate::plugins::loader::list_plugins(None)
 }
