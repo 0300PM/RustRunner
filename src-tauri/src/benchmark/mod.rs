@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::core::error::{AppError, AppResult};
 use crate::core::executor;
-use crate::process::{ProcessRegistry, RunRequest};
+use crate::process::ProcessRegistry;
 use crate::runners::Language;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
