@@ -1,5 +1,6 @@
 use std::process::Stdio;
 
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use tokio::io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStdin, ChildStdout, Command};
@@ -13,7 +14,34 @@ pub struct DapClient {
     seq: i64,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AdapterCommand {
+    pub program: String,
+    pub args: Vec<String>,
+}
+
+impl AdapterCommand {
+    pub fn new(program: impl Into<String>, args: &[&str]) -> Self {
+        Self {
+            program: program.into(),
+            args: args.iter().map(|a| a.to_string()).collect(),
+        }
+    }
+
+    pub fn label(&self) -> String {
+        if self.args.is_empty() {
+            self.program.clone()
+        } else {
+            format!("{} {}", self.program, self.args.join(" "))
+        }
+    }
+}
+
 impl DapClient {
+    pub async fn spawn_command(command: &AdapterCommand) -> AppResult<Self> {
+        Self::spawn(&command.program, &command.args).await
+    }
+
     pub async fn spawn(program: &str, args: &[String]) -> AppResult<Self> {
         let mut command = Command::new(program);
         command
