@@ -290,6 +290,12 @@ export interface RegressionReport {
   improvements: number;
 }
 
+export interface PaletteCommand {
+  id: string;
+  label: string;
+  hint: string;
+}
+
 export interface RunRecord {
   id: string;
   created_at: string;
@@ -322,6 +328,8 @@ export const api = {
   listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
   listSnippets: (language: LanguageId) => invoke<Snippet[]>("list_snippets", { language }),
   analyzeProject: (root: string) => invoke<ProjectProfile>("analyze_project", { root }),
+  listPaletteCommands: (query?: string) =>
+    invoke<PaletteCommand[]>("list_palette_commands", { query }),
   listBenchmarkSets: (limit?: number) =>
     invoke<BenchmarkRecord[]>("list_benchmark_sets", { limit }),
   deleteBenchmarkSet: (id: string) => invoke<boolean>("delete_benchmark_set", { id }),

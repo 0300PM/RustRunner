@@ -21,6 +21,7 @@ import { SidePanel, type FileNode } from "./components/SidePanel";
 import { BottomPanel } from "./components/BottomPanel";
 import { RightPanel } from "./components/RightPanel";
 import { SettingsModal } from "./components/SettingsModal";
+import { CommandPalette } from "./components/CommandPalette";
 import "./styles.css";
 
 const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -58,6 +59,7 @@ export default function App() {
   const [testsRunning, setTestsRunning] = useState(false);
   const [analysis, setAnalysis] = useState<AnalysisReport | null>(null);
   const [snippets, setSnippets] = useState<Snippet[]>([]);
+  const [paletteOpen, setPaletteOpen] = useState(false);
   const [analysisRunning, setAnalysisRunning] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [projectDir, setProjectDir] = useState<string | null>(null);
@@ -474,6 +476,9 @@ export default function App() {
       } else if (e.key.toLowerCase() === "n") {
         e.preventDefault();
         handleNewTab();
+      } else if (e.key.toLowerCase() === "p") {
+        e.preventDefault();
+        setPaletteOpen(true);
       } else if (e.key === "=" || e.key === "+") {
         e.preventDefault();
         setSettings((prev) => (prev ? { ...prev, font_size: Math.min(28, prev.font_size + 1) } : prev));
@@ -485,6 +490,65 @@ export default function App() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [handleRun, handleBuild, handleSave, handleOpen, handleNewTab]);
+
+  const handlePaletteCommand = useCallback(
+    (id: string) => {
+      switch (id) {
+        case "run":
+          void handleRun();
+          break;
+        case "build":
+          void handleBuild();
+          break;
+        case "save":
+          void handleSave();
+          break;
+        case "open-file":
+          void handleOpen();
+          break;
+        case "open-project":
+          void handleNewProject();
+          break;
+        case "new-tab":
+          handleNewTab();
+          break;
+        case "stop":
+          void handleStop();
+          break;
+        case "benchmark":
+          void handleBenchmark();
+          break;
+        case "tests":
+          void handleRunTests([]);
+          break;
+        case "analysis":
+          void handleRunAnalysis();
+          break;
+        case "settings":
+          setShowSettings(true);
+          break;
+        case "history":
+          break;
+        case "clear-console":
+          setResult(null);
+          break;
+        default:
+          break;
+      }
+    },
+    [
+      handleRun,
+      handleBuild,
+      handleSave,
+      handleOpen,
+      handleNewProject,
+      handleNewTab,
+      handleStop,
+      handleBenchmark,
+      handleRunAnalysis,
+      handleRunTests,
+    ],
+  );
 
   useEffect(() => {
     const move = (e: MouseEvent) => {
@@ -617,6 +681,12 @@ export default function App() {
         <div className="status-bar" onClick={() => setStatusMessage(null)}>
           {statusMessage}
         </div>
+      )}
+      {paletteOpen && (
+        <CommandPalette
+          onClose={() => setPaletteOpen(false)}
+          onRun={handlePaletteCommand}
+        />
       )}
       {showSettings && settings && (
         <SettingsModal
