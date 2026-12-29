@@ -35,29 +35,51 @@ pub fn write_text_file(path: &str, content: &str) -> AppResult<()> {
     Ok(())
 }
 
+const MAX_DEPTH: usize = 4;
+const MAX_ENTRIES: usize = 2000;
+
+fn read_entries(dir: &Path, depth: usize, budget: &mut usize) -> Vec<FsEntry> {
+    if depth > MAX_DEPTH || *budget == 0 {
+        return Vec::new();
+    }
+    let Ok(read) = std::fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut entries = Vec::new();
+    for item in read.flatten() {
+        if *budget == 0 {
+            break;
+        }
+        let p = item.path();
+        let name = item.file_name().to_string_lossy().to_string();
+        if name.starts_with('.') || name == "target" || name == "node_modules" {
+            continue;
+        }
+        let is_dir = p.is_dir();
+        *budget -= 1;
+        let children = if is_dir {
+            read_entries(&p, depth + 1, budget)
+        } else {
+            Vec::new()
+        };
+        entries.push(FsEntry {
+            name,
+            path: p.to_string_lossy().to_string(),
+            is_dir,
+            children,
+        });
+    }
+    entries.sort_by(|a, b| b.is_dir.cmp(&a.is_dir).then(a.name.cmp(&b.name)));
+    entries
+}
+
 pub fn list_directory(path: &str) -> AppResult<Vec<FsEntry>> {
     let root = PathBuf::from(path);
     if !root.is_dir() {
         return Err(AppError::Other("ścieżka nie jest katalogiem".into()));
     }
-    let mut entries = Vec::new();
-    for item in std::fs::read_dir(&root).map_err(AppError::Io)? {
-        let item = item.map_err(AppError::Io)?;
-        let p = item.path();
-        let is_dir = p.is_dir();
-        let name = item.file_name().to_string_lossy().to_string();
-        if name.starts_with('.') || name == "target" || name == "node_modules" {
-            continue;
-        }
-        entries.push(FsEntry {
-            name,
-            path: p.to_string_lossy().to_string(),
-            is_dir,
-            children: if is_dir { Vec::new() } else { Vec::new() },
-        });
-    }
-    entries.sort_by(|a, b| b.is_dir.cmp(&a.is_dir).then(a.name.cmp(&b.name)));
-    Ok(entries)
+    let mut budget = MAX_ENTRIES;
+    Ok(read_entries(&root, 0, &mut budget))
 }
 
 pub fn file_name(path: &Path) -> String {
@@ -86,5 +108,18 @@ mod tests {
         let entries = list_directory(&dir.path().to_string_lossy()).expect("list");
         assert_eq!(entries.len(), 2);
         assert_eq!(entries[0].name, "a.py");
+    }
+
+    #[test]
+    fn lists_nested_directories() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        let sub = dir.path().join("src");
+        std::fs::create_dir_all(&sub).expect("mkdir");
+        std::fs::write(sub.join("lib.py"), "").expect("w");
+        let entries = list_directory(&dir.path().to_string_lossy()).expect("list");
+        let src = entries.iter().find(|e| e.name == "src").expect("src");
+        assert!(src.is_dir);
+        assert_eq!(src.children.len(), 1);
+        assert_eq!(src.children[0].name, "lib.py");
     }
 }
