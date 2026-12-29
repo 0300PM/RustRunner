@@ -131,6 +131,15 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub fn search_in_project(
+    root: String,
+    query: crate::core::search::SearchQuery,
+) -> CmdResult<Vec<crate::core::search::SearchHit>> {
+    crate::core::search::search_directory(std::path::Path::new(&root), &query)
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
 pub fn list_palette_commands(query: Option<String>) -> Vec<crate::ui::palette::PaletteCommand> {
     let commands = crate::ui::palette::builtin_commands();
     match query {
