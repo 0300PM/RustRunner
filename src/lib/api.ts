@@ -411,6 +411,22 @@ export interface PipelineOutcome {
   steps: StepOutcome[];
 }
 
+export interface LoadTestConfig {
+  cases: number;
+  concurrency: number;
+  timeout_ms: number;
+}
+
+export interface LoadTestReport {
+  total: number;
+  passed: number;
+  failed: number;
+  avg_ms: number;
+  p95_ms: number;
+  max_ms: number;
+  pass_rate_percent: number;
+}
+
 export interface DashboardPoint {
   label: string;
   value: number;
@@ -544,6 +560,8 @@ export const api = {
   savePipeline: (root: string, pipeline: Pipeline) =>
     invoke<string>("save_pipeline", { root, pipeline }),
   watchSnapshot: (root: string) => invoke<WatchState>("watch_snapshot", { root }),
+  runLoadTest: (request: TestLabRequest, config: LoadTestConfig) =>
+    invoke<LoadTestReport>("run_load_test", { request, config }),
   performanceDashboard: () => invoke<PerformanceDashboard>("performance_dashboard"),
   loadSchedule: (root: string) => invoke<Schedule>("load_schedule", { root }),
   saveSchedule: (root: string, schedule: Schedule) =>

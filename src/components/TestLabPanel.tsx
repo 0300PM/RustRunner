@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { formatMs } from "../lib/format";
-import type { TestCase, TestSuiteResult } from "../lib/api";
+import type { LoadTestReport, TestCase, TestSuiteResult } from "../lib/api";
 
 interface Props {
   suite: TestSuiteResult | null;
   running: boolean;
   onRun: (cases: TestCase[]) => void;
   onExport: () => void;
+  onLoadTest: (cases: TestCase[], count: number) => Promise<LoadTestReport | null>;
 }
 
 const EMPTY_CASE: TestCase = {
@@ -18,9 +19,23 @@ const EMPTY_CASE: TestCase = {
   args: [],
 };
 
-export function TestLabPanel({ suite, running, onRun, onExport }: Props) {
+export function TestLabPanel({ suite, running, onRun, onExport, onLoadTest }: Props) {
   const [cases, setCases] = useState<TestCase[]>([EMPTY_CASE]);
   const [draft, setDraft] = useState<TestCase>(EMPTY_CASE);
+  const [loadCount, setLoadCount] = useState(20);
+  const [loadReport, setLoadReport] = useState<LoadTestReport | null>(null);
+  const [loadBusy, setLoadBusy] = useState(false);
+
+  const runLoad = useCallback(async () => {
+    if (cases.length === 0) return;
+    setLoadBusy(true);
+    try {
+      const report = await onLoadTest(cases, Math.max(1, loadCount));
+      setLoadReport(report);
+    } finally {
+      setLoadBusy(false);
+    }
+  }, [cases, loadCount, onLoadTest]);
 
   const addCase = () => {
     if (!draft.name.trim()) return;
@@ -34,6 +49,28 @@ export function TestLabPanel({ suite, running, onRun, onExport }: Props) {
 
   return (
     <div className="testlab">
+      <div className="testlab-row">
+        <label>
+          Liczba przebiegów (test obciążeniowy)
+          <input
+            className="input"
+            type="number"
+            min={1}
+            value={loadCount}
+            onChange={(e) => setLoadCount(Number(e.target.value) || 1)}
+          />
+        </label>
+        <button className="btn ghost" disabled={loadBusy} onClick={() => void runLoad()}>
+          {loadBusy ? "Obciążam..." : "Uruchom test obciążeniowy"}
+        </button>
+        {loadReport && (
+          <span className="muted">
+            {loadReport.passed}/{loadReport.total} zaliczone · średnio {loadReport.avg_ms.toFixed(2)} ms ·
+            p95 {loadReport.p95_ms.toFixed(2)} ms · max {loadReport.max_ms.toFixed(2)} ms ·{" "}
+            {loadReport.pass_rate_percent.toFixed(1)}%
+          </span>
+        )}
+      </div>
       <div className="testlab-form">
         <div className="testlab-row">
           <label>

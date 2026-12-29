@@ -9,6 +9,7 @@ import { TrendPanel } from "./TrendPanel";
 import { DashboardPanel } from "./DashboardPanel";
 import type {
   AnalysisReport,
+  LoadTestReport,
   BenchmarkResult,
   ExecutionResult,
   LanguageId,
@@ -35,6 +36,7 @@ interface Props {
   suite: TestSuiteResult | null;
   testsRunning: boolean;
   onRunTests: (cases: TestCase[]) => void;
+  onLoadTest: (cases: TestCase[], count: number) => Promise<LoadTestReport | null>;
   onExportTests: () => void;
   analysis: AnalysisReport | null;
   analysisRunning: boolean;
@@ -78,6 +80,7 @@ export function BottomPanel({
   suite,
   testsRunning,
   onRunTests,
+  onLoadTest,
   onExportTests,
   analysis,
   analysisRunning,
@@ -228,6 +231,7 @@ export function BottomPanel({
             running={testsRunning}
             onRun={onRunTests}
             onExport={onExportTests}
+            onLoadTest={onLoadTest}
           />
         )}
         {tab === "regression" && <RegressionPanel />}

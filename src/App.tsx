@@ -4,6 +4,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { api } from "./lib/api";
 import type {
   AnalysisReport,
+  LoadTestReport,
   EditorDiagnostic,
   BenchmarkResult,
   ExecutionResult,
@@ -410,6 +411,23 @@ export default function App() {
     };
   }, [activeTab]);
 
+  const handleLoadTest = useCallback(
+    async (cases: TestCase[], count: number): Promise<LoadTestReport | null> => {
+      const request = buildRequest();
+      if (!request) return null;
+      try {
+        return await api.runLoadTest(
+          { ...request, cases },
+          { cases: count, concurrency: 1, timeout_ms: request.timeout_ms },
+        );
+      } catch (err) {
+        setStatusMessage(`Test obciążeniowy nie powiódł się: ${String(err)}`);
+        return null;
+      }
+    },
+    [buildRequest],
+  );
+
   const handleExportTests = useCallback(async () => {
     if (!suite) return;
     try {
@@ -728,6 +746,7 @@ export default function App() {
               suite={suite}
               testsRunning={testsRunning}
               onRunTests={handleRunTests}
+              onLoadTest={handleLoadTest}
               onExportTests={handleExportTests}
               analysis={analysis}
               analysisRunning={analysisRunning}
