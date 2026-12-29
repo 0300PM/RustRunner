@@ -83,13 +83,34 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Testy wydajnościowe / obciążeniowe / regresyjne | IN_PROGRESS | benchmark jako test wydajnościowy |
 
 ## FAZA 8 — Debugger
-Wszystkie zadania: `TODO` (breakpoints, step, call stack, variables).
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Breakpointy i punkty przerwania | BLOCKED | brak wpięcia DAP/pdb — wymaga protokołu debugera |
+| Step over/into/out | BLOCKED | wymaga DAP |
+| Stos wywołań | BLOCKED | wymaga DAP |
+| Podgląd zmiennych | BLOCKED | wymaga DAP |
 
 ## FAZA 9 — Code Analyzer
-Wszystkie zadania: `TODO` (Clippy, rustfmt, ESLint, Pylint, panel Code Quality).
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Reguły heurystyczne (unwrap, TODO, debug print, panic) | COMPLETED | `analyzer/mod.rs` — jawnie oznaczona jako heurystyka |
+| Uruchamianie narzędzi zewnętrznych (cargo clippy, eslint, py_compile) | COMPLETED | `analyzer/tools.rs` |
+| Panel Code Quality | COMPLETED | zakładka w dolnym panelu |
+| Pełna integracja diagnostyki w edytorze | TODO | wyniki tylko w panelu |
 
 ## FAZA 10 — Plugin System
-`IN_PROGRESS` — moduł `plugins/` istnieje jako szkielet; manifest, uprawnienia, rejestracja języków: `TODO`.
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Manifest pluginu (id, wersja, języki, narzędzia) | COMPLETED | `plugins/mod.rs` |
+| Walidacja uprawnień (whitelist) | COMPLETED | `ALLOWED_PERMISSIONS` |
+| Wykrywanie pluginów z katalogu danych | COMPLETED | `plugins::discover` |
+| Instalacja manifestu z sanityzacją nazwy | COMPLETED | `plugins/loader.rs` |
+| Hooki pre-run (blokujące / nieblokujące) | COMPLETED | `plugins/hooks.rs` |
+| UI listy pluginów | COMPLETED | sekcja w ustawieniach |
+| Dynamiczna rejestracja nowych języków przez plugin | TODO | pluginy deklarują języki, brak wpięcia w `runners` |
 
 ## FAZA 11 — Advanced UI/UX
 Częściowo: layout, przeciągane panele, zakładki, motywy, skróty klawiszowe.
@@ -112,11 +133,11 @@ Częściowo: logowanie (`tracing`), testy jednostkowe i integracyjne, wersjonowa
 
 - Windows: brak pełnej izolacji procesu (brak Job Objects) — aplikacja to komunikuje.
 - Brak gotowych przykładów kodu i szablonów projektów.
-- Brak systemu pluginów (szkielet).
+- Debugger (faza 8) wymaga wpięcia protokołu DAP — obecnie brak.
 
 ## Plan kolejnych aktualizacji
 
-1. Faza 2: warmup, zapisywanie zestawów benchmarków, wykrywanie anomalii.
-2. Faza 3: Language Providers + PHP/Ruby/Lua/Bash.
-3. Faza 4: eksplorator z podkatalogami i wykrywanie systemów budowania.
-4. Faza 6: profile bezpieczeństwa i izolacja na Windows.
+1. Faza 8: debugger przez DAP (breakpointy, step, stos, zmienne).
+2. Faza 10: dynamiczna rejestracja języków z pluginów.
+3. Faza 11: Command Palette i globalne wyszukiwanie.
+4. Faza 13: Automation Engine (pipeline, watch mode).
