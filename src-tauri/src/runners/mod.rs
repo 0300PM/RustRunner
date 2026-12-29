@@ -385,3 +385,73 @@ mod tests {
         assert_eq!(Language::from_path(Path::new("README.md")), None);
     }
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PluginLanguage {
+    pub id: String,
+    pub display_name: String,
+    pub extension: String,
+    pub tool: String,
+    pub tool_candidates: Vec<String>,
+    pub version_args: Vec<String>,
+    pub compile_args: Vec<String>,
+    pub run_args: Vec<String>,
+    pub needs_compile: bool,
+    pub plugin_id: String,
+}
+
+pub struct PluginLanguageRunner {
+    spec: PluginLanguage,
+}
+
+impl PluginLanguageRunner {
+    pub fn new(spec: PluginLanguage) -> Self {
+        Self { spec }
+    }
+}
+
+impl LanguageRunner for PluginLanguageRunner {
+    fn language(&self) -> Language {
+        Language::Python
+    }
+
+    fn tool(&self) -> &'static str {
+        ""
+    }
+
+    fn needs_compile(&self) -> bool {
+        self.spec.needs_compile
+    }
+
+    fn plan(&self, source: &Path, tool: &str, workdir: &Path) -> AppResult<CompilePlan> {
+        let stem = source
+            .file_stem()
+            .and_then(|s| s.to_str())
+            .ok_or_else(|| AppError::Other("plik źródłowy bez nazwy".into()))?;
+        let mut args = Vec::new();
+        for arg in &self.spec.compile_args {
+            args.push(arg.replace("{source}", &source.to_string_lossy()));
+        }
+        let output = workdir.join(format!("{stem}.bin"));
+        if self.spec.needs_compile {
+            args.push(source.to_string_lossy().to_string());
+            Ok(CompilePlan {
+                program: tool.to_string(),
+                args,
+                output_path: Some(output.clone()),
+                runtime_program: output.to_string_lossy().to_string(),
+                runtime_args: self.spec.run_args.clone(),
+            })
+        } else {
+            let mut run_args = vec![source.to_string_lossy().to_string()];
+            run_args.extend(self.spec.run_args.clone());
+            Ok(CompilePlan {
+                program: tool.to_string(),
+                args: Vec::new(),
+                output_path: None,
+                runtime_program: tool.to_string(),
+                runtime_args: run_args,
+            })
+        }
+    }
+}

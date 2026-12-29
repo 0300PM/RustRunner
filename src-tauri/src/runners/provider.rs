@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::core::error::AppResult;
+use crate::core::error::{AppError, AppResult};
 use crate::runners::{CompilePlan, Language};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -76,6 +76,76 @@ impl LanguageProvider for StaticProvider {
 
     fn build_plan(&self, source: &Path, tool: &str, workdir: &Path) -> AppResult<CompilePlan> {
         crate::runners::runner_for(self.language).plan(source, tool, workdir)
+    }
+
+    fn get_version(&self, tool: &Path) -> Option<String> {
+        let args = self.version_args();
+        crate::runners::detect_version(tool, &args)
+    }
+}
+
+pub struct PluginLanguageProvider {
+    spec: crate::runners::PluginLanguage,
+}
+
+impl PluginLanguageProvider {
+    pub fn new(spec: crate::runners::PluginLanguage) -> Self {
+        Self { spec }
+    }
+}
+
+impl LanguageProvider for PluginLanguageProvider {
+    fn id(&self) -> &'static str {
+        Box::leak(self.spec.id.clone().into_boxed_str())
+    }
+
+    fn display_name(&self) -> &'static str {
+        Box::leak(self.spec.display_name.clone().into_boxed_str())
+    }
+
+    fn extension(&self) -> &'static str {
+        Box::leak(self.spec.extension.clone().into_boxed_str())
+    }
+
+    fn tool_candidates(&self) -> Vec<&'static str> {
+        if self.spec.tool_candidates.is_empty() {
+            vec![Box::leak(self.spec.tool.clone().into_boxed_str()) as &'static str]
+        } else {
+            self.spec
+                .tool_candidates
+                .iter()
+                .map(|c| Box::leak(c.clone().into_boxed_str()) as &'static str)
+                .collect()
+        }
+    }
+
+    fn version_args(&self) -> Vec<&'static str> {
+        self.spec
+            .version_args
+            .iter()
+            .map(|a| Box::leak(a.clone().into_boxed_str()) as &'static str)
+            .collect()
+    }
+
+    fn needs_compile(&self) -> bool {
+        self.spec.needs_compile
+    }
+
+    fn detect(&self, configured: &std::collections::HashMap<String, String>) -> Option<PathBuf> {
+        let candidates = self.tool_candidates();
+        crate::runners::resolve_tool(crate::runners::Language::Python, configured, &candidates)
+    }
+
+    fn validate(&self, source: &Path) -> AppResult<()> {
+        if !source.exists() {
+            return Err(AppError::Other("plik źródłowy nie istnieje".into()));
+        }
+        Ok(())
+    }
+
+    fn build_plan(&self, source: &Path, tool: &str, workdir: &Path) -> AppResult<CompilePlan> {
+        use crate::runners::LanguageRunner;
+        crate::runners::PluginLanguageRunner::new(self.spec.clone()).plan(source, tool, workdir)
     }
 
     fn get_version(&self, tool: &Path) -> Option<String> {
