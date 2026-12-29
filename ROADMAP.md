@@ -1,0 +1,115 @@
+# Roadmap RustRunner
+
+Statusy: `TODO` · `IN_PROGRESS` · `TESTING` · `COMPLETED` · `BLOCKED`
+
+Stan na teraz: fundament (faza 1) i większość fazy 2 działają. Kolejne fazy są zaplanowane, ale
+niezaimplementowane — poniżej uczciwy stan każdego zadania.
+
+## FAZA 1 — Stabilny fundament
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Edytor Monaco (kolorowanie, numery linii, wcięcia, podpowiedzi) | COMPLETED | `EditorTabs.tsx` |
+| Obsługa plików (otwórz/zapisz) i projektów (katalog) | COMPLETED | `core/files.rs` |
+| Podstawowe wykonywanie kodu | COMPLETED | `core/executor.rs` |
+| Rust, Python, C++, JavaScript | COMPLETED | + 6 innych języków |
+| Konsola / terminal (stdout, stderr) | COMPLETED | panel Console/Errors |
+| Przechwytywanie stdout i stderr | COMPLETED | `process/mod.rs` |
+| Pomiar czasu wykonania | COMPLETED | |
+| Podstawowe monitorowanie RAM | COMPLETED | `monitor/mod.rs` |
+| Obsługa błędów | COMPLETED | `core/error.rs` |
+| Historia uruchomień (SQLite) | COMPLETED | `database/mod.rs` |
+
+## FAZA 2 — Zaawansowany benchmarking
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Wielokrotne wykonywanie benchmarków | COMPLETED | `benchmark/mod.rs` |
+| Rozgrzewka programu (warmup) | TODO | |
+| Mediana, średnia, odchylenie standardowe | COMPLETED | |
+| Peak RAM, CPU | COMPLETED | |
+| Porównywanie implementacji w różnych językach | IN_PROGRESS | tabela + wykres, brak zapisu zestawów |
+| Wykrywanie anomalii w wynikach | TODO | |
+| Wykresy wydajności | COMPLETED | wykres słupkowy w panelu Benchmark |
+| Eksport raportów (CSV/JSON/HTML) | COMPLETED | |
+| Zapisywanie zestawów benchmarków | TODO | |
+| Tryb Advanced Benchmark (konfiguracja) | TODO | częściowo: powtórzenia, limity, stdin |
+
+## FAZA 3 — Rozbudowa języków
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Go, Java, Kotlin, C# | COMPLETED | |
+| PHP, Ruby, Swift, Zig, Lua, Bash, PowerShell | TODO | |
+| System Language Providers (detect/validate/build/run/terminate/get_version) | IN_PROGRESS | trait `LanguageRunner` istnieje, brak walidacji i dynamicznej rejestracji |
+
+## FAZA 4 — System projektów i workspace
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Workspace i eksplorator (rozwijanie katalogów) | IN_PROGRESS | lista jednopoziomowa |
+| Projekty wieloplikowe | TODO | |
+| Profile kompilacji / konfiguracja projektu | TODO | |
+| Wykrywanie systemów budowania (Cargo, CMake, npm, Maven, Gradle, Go) | TODO | |
+| Własne polecenia build/run | TODO | |
+
+## FAZA 5 — Advanced Process Monitor
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| CPU/RAM/peak w czasie rzeczywistym | IN_PROGRESS | próbkowanie jest, brak live-wykresów |
+| Threads, procesy potomne, dysk, I/O | TODO | |
+| Alerty po przekroczeniu limitów | TODO | jest ubicie procesu po limicie RAM |
+
+## FAZA 6 — Bezpieczeństwo i Sandbox
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Limity czasu, RAM, CPU | COMPLETED | |
+| Izolacja systemu plików / sieci / uprawnień | TODO | |
+| Profile bezpieczeństwa (Trusted/Restricted/Sandbox/Benchmark) | TODO | |
+| Izolacja na Windows (Job Objects) | BLOCKED | wymaga warstwy Win32 |
+| `RLIMIT_AS` na Linuksie | COMPLETED | `security/sandbox.rs` |
+
+## FAZA 7 — Test Lab
+Wszystkie zadania: `TODO` (przypadki testowe, expected output, zestawy, raporty).
+
+## FAZA 8 — Debugger
+Wszystkie zadania: `TODO` (breakpoints, step, call stack, variables).
+
+## FAZA 9 — Code Analyzer
+Wszystkie zadania: `TODO` (Clippy, rustfmt, ESLint, Pylint, panel Code Quality).
+
+## FAZA 10 — Plugin System
+`IN_PROGRESS` — moduł `plugins/` istnieje jako szkielet; manifest, uprawnienia, rejestracja języków: `TODO`.
+
+## FAZA 11 — Advanced UI/UX
+Częściowo: layout, przeciągane panele, zakładki, motywy, skróty klawiszowe.
+`TODO`: Command Palette, globalne wyszukiwanie, własne skróty, dashboard wydajności.
+
+## FAZA 12 — Raportowanie i eksport
+CSV/JSON/HTML: `COMPLETED`. Porównywanie historycznych benchmarków i wykrywanie regresji: `TODO`.
+
+## FAZA 13 — Automation Engine
+Wszystkie zadania: `TODO` (pipeline, watch mode, harmonogram).
+
+## FAZA 14 — Advanced Performance Lab
+Wszystkie zadania: `TODO` (porównywanie kompilatorów, flag, regresje).
+
+## FAZA 15 — Stabilizacja
+Częściowo: logowanie (`tracing`), testy jednostkowe i integracyjne.
+`TODO`: migracje bazy, kopie konfiguracji, instalatory, dokumentacja użytkownika.
+
+## Znane problemy
+
+- Windows: brak pełnej izolacji procesu (brak Job Objects) — aplikacja to komunikuje.
+- Eksplorator nie rozwija podkatalogów.
+- Brak gotowych przykładów kodu i szablonów projektów.
+- Brak systemu pluginów (szkielet).
+
+## Plan kolejnych aktualizacji
+
+1. Faza 2: warmup, zapisywanie zestawów benchmarków, wykrywanie anomalii.
+2. Faza 3: Language Providers + PHP/Ruby/Lua/Bash.
+3. Faza 4: eksplorator z podkatalogami i wykrywanie systemów budowania.
+4. Faza 6: profile bezpieczeństwa i izolacja na Windows.
