@@ -1,3 +1,5 @@
+pub mod backup;
+
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 
