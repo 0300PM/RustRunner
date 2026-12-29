@@ -5,6 +5,7 @@ pub mod automation;
 pub mod benchmark;
 pub mod database;
 pub mod monitor;
+pub mod perflab;
 pub mod plugins;
 pub mod project;
 pub mod reports;
