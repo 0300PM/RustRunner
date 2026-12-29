@@ -3,6 +3,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+pub mod loader;
+
 use crate::core::error::{AppError, AppResult};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
