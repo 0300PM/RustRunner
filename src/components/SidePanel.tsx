@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { formatDate, formatMs } from "../lib/format";
 import { ProjectPanel } from "./ProjectPanel";
+import { SearchPanel } from "./SearchPanel";
 import type { RunRecord, Snippet } from "../lib/api";
 
 export interface FileNode {
@@ -23,6 +24,7 @@ interface Props {
   onInsertSnippet: (code: string) => void;
   projectDir: string | null;
   onProjectOutput: (text: string) => void;
+  onOpenSearchHit: (path: string, line: number) => void;
 }
 
 export function SidePanel({
@@ -38,8 +40,9 @@ export function SidePanel({
   onInsertSnippet,
   projectDir,
   onProjectOutput,
+  onOpenSearchHit,
 }: Props) {
-  const [tab, setTab] = useState<"files" | "history" | "snippets" | "project">("files");
+  const [tab, setTab] = useState<"files" | "history" | "snippets" | "project" | "search">("files");
   const [filter, setFilter] = useState("");
 
   const filteredHistory = history.filter(
@@ -76,6 +79,12 @@ export function SidePanel({
         >
           Projekt
         </button>
+        <button
+          className={tab === "search" ? "active" : ""}
+          onClick={() => setTab("search")}
+        >
+          Szukaj
+        </button>
       </div>
 
       {tab === "files" ? (
@@ -90,6 +99,10 @@ export function SidePanel({
           {files.length === 0 && (
             <p className="muted">Brak plików. Utwórz nowy projekt lub otwórz plik.</p>
           )}
+        </div>
+      ) : tab === "search" ? (
+        <div className="side-content">
+          <SearchPanel projectDir={projectDir} onOpenHit={onOpenSearchHit} />
         </div>
       ) : tab === "project" ? (
         <div className="side-content">

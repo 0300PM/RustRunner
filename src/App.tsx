@@ -604,6 +604,10 @@ export default function App() {
             onInsertSnippet={handleInsertSnippet}
             projectDir={projectDir}
             onProjectOutput={(text) => setStatusMessage(text)}
+            onOpenSearchHit={(path, line) => {
+              void handleOpenFile(path);
+              setStatusMessage(`Linia ${line}: ${path}`);
+            }}
           />
         </div>
         <div

@@ -290,6 +290,20 @@ export interface RegressionReport {
   improvements: number;
 }
 
+export interface SearchHit {
+  path: string;
+  line: number;
+  column: number;
+  preview: string;
+}
+
+export interface SearchQuery {
+  text: string;
+  case_sensitive: boolean;
+  max_results?: number | null;
+  file_extension?: string | null;
+}
+
 export interface PaletteCommand {
   id: string;
   label: string;
@@ -328,6 +342,8 @@ export const api = {
   listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
   listSnippets: (language: LanguageId) => invoke<Snippet[]>("list_snippets", { language }),
   analyzeProject: (root: string) => invoke<ProjectProfile>("analyze_project", { root }),
+  searchInProject: (root: string, query: SearchQuery) =>
+    invoke<SearchHit[]>("search_in_project", { root, query }),
   listPaletteCommands: (query?: string) =>
     invoke<PaletteCommand[]>("list_palette_commands", { query }),
   listBenchmarkSets: (limit?: number) =>
