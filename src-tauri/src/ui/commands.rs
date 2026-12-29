@@ -131,6 +131,90 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub async fn debug_start(
+    state: State<'_, Arc<AppState>>,
+    code: String,
+    file_name: Option<String>,
+    breakpoints: Vec<u32>,
+) -> CmdResult<crate::debugger::session::DebugSnapshot> {
+    let compiler_paths = state.settings().compiler_paths;
+    let artifacts = executor::prepare(
+        runners::Language::Python,
+        &code,
+        file_name.as_deref(),
+        &compiler_paths,
+    )
+    .map_err(to_string_err)?;
+    let python = crate::runners::resolve_tool(
+        runners::Language::Python,
+        &compiler_paths,
+        &crate::runners::candidate_tools(runners::Language::Python),
+    )
+    .ok_or_else(|| "nie znaleziono Pythona".to_string())?;
+
+    let mut session = crate::debugger::session::DebugSession::start(
+        &python.to_string_lossy(),
+        &artifacts.source_path,
+    )
+    .await
+    .map_err(to_string_err)?;
+
+    let bps = session
+        .set_breakpoints(&artifacts.source_path, &breakpoints)
+        .await
+        .map_err(to_string_err)?;
+    session
+        .configuration_done()
+        .await
+        .map_err(to_string_err)?;
+    let snapshot = session.wait_stopped(20_000).await.map_err(to_string_err)?;
+
+    let mut guard = state.debug_session.lock().await;
+    *guard = Some(session);
+    Ok(crate::debugger::session::DebugSnapshot {
+        breakpoints: bps,
+        ..snapshot
+    })
+}
+
+#[tauri::command]
+pub async fn debug_step(
+    state: State<'_, Arc<AppState>>,
+    kind: String,
+) -> CmdResult<crate::debugger::session::DebugSnapshot> {
+    let mut guard = state.debug_session.lock().await;
+    let session = guard
+        .as_mut()
+        .ok_or_else(|| "brak aktywnej sesji debugowania".to_string())?;
+    match kind.as_str() {
+        "over" => session.step_over(20_000).await.map_err(to_string_err),
+        "into" => session.step_into(20_000).await.map_err(to_string_err),
+        "out" => session.step_out(20_000).await.map_err(to_string_err),
+        other => Err(format!("nieznany krok debugowania: {other}")),
+    }
+}
+
+#[tauri::command]
+pub async fn debug_continue(
+    state: State<'_, Arc<AppState>>,
+) -> CmdResult<crate::debugger::session::DebugSnapshot> {
+    let mut guard = state.debug_session.lock().await;
+    let session = guard
+        .as_mut()
+        .ok_or_else(|| "brak aktywnej sesji debugowania".to_string())?;
+    session.resume(20_000).await.map_err(to_string_err)
+}
+
+#[tauri::command]
+pub async fn debug_stop(state: State<'_, Arc<AppState>>) -> CmdResult<()> {
+    let mut guard = state.debug_session.lock().await;
+    if let Some(mut session) = guard.take() {
+        session.stop().await;
+    }
+    Ok(())
+}
+
+#[tauri::command]
 pub fn create_config_backup(state: State<'_, Arc<AppState>>) -> CmdResult<String> {
     let base = crate::database::database_path()
         .parent()
