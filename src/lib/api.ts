@@ -17,7 +17,21 @@ export type LanguageId =
   | "bash"
   | "powershell"
   | "swift"
-  | "zig";
+  | "zig"
+  | (string & {});
+
+export interface PluginLanguage {
+  id: string;
+  display_name: string;
+  extension: string;
+  tool: string;
+  tool_candidates: string[];
+  version_args: string[];
+  compile_args: string[];
+  run_args: string[];
+  needs_compile: boolean;
+  plugin_id: string;
+}
 
 export interface CompileOutput {
   success: boolean;
@@ -464,6 +478,7 @@ export const api = {
   installPlugin: (fileName: string, content: string) =>
     invoke<PluginInfo>("install_plugin", { fileName, content }),
   listToolchains: () => invoke<ToolchainStatus[]>("list_toolchains"),
+  listPluginLanguages: () => invoke<PluginLanguage[]>("list_plugin_languages"),
   getSettings: () => invoke<Settings>("get_settings"),
   updateSettings: (settings: Settings) => invoke<Settings>("update_settings", { settings }),
   listHistory: (filter?: HistoryFilter) => invoke<RunRecord[]>("list_history", { filter }),

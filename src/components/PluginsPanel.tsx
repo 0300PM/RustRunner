@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
-import type { PluginInfo } from "../lib/api";
+import type { PluginInfo, PluginLanguage } from "../lib/api";
 
 export function PluginsPanel() {
   const [plugins, setPlugins] = useState<PluginInfo[]>([]);
+  const [languages, setLanguages] = useState<PluginLanguage[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
     try {
       setPlugins(await api.listPlugins());
+      setLanguages(await api.listPluginLanguages());
       setError(null);
     } catch (err) {
       setError(String(err));
@@ -33,6 +35,23 @@ export function PluginsPanel() {
       </div>
 
       {error && <div className="alert-row">{error}</div>}
+
+      {languages.length > 0 && (
+        <div className="plugin-languages">
+          <h4>Języki z pluginów</h4>
+          {languages.map((l) => (
+            <div key={l.id} className="plugin-row">
+              <div className="plugin-title">
+                {l.display_name} <span className="muted">.{l.extension}</span>
+              </div>
+              <div className="muted">
+                narzędzie: {l.tool} · plugin: {l.plugin_id} ·{" "}
+                {l.needs_compile ? "kompilowany" : "interpretowany"}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {plugins.map((p) => (
         <div key={p.path} className="plugin-row">
