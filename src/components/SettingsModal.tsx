@@ -99,6 +99,19 @@ export function SettingsModal({ settings, toolchains, onClose, onSave }: Props) 
               />
               Włącz warstwę sandbox
             </label>
+            <label>
+              Profil bezpieczeństwa
+              <select
+                className="input"
+                value={draft.security_profile}
+                onChange={(e) => update("security_profile", e.target.value)}
+              >
+                <option value="trusted">Trusted — brak ograniczeń</option>
+                <option value="restricted">Restricted — ograniczony dostęp</option>
+                <option value="sandbox">Sandbox — maksymalna izolacja</option>
+                <option value="benchmark">Benchmark — kontrolowane warunki</option>
+              </select>
+            </label>
           </div>
 
           <h3>Ścieżki do kompilatorów</h3>

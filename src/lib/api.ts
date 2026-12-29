@@ -116,6 +116,7 @@ export interface Settings {
   projects_dir: string;
   compiler_paths: Record<string, string>;
   sandbox_enabled: boolean;
+  security_profile: string;
 }
 
 export interface TestCase {

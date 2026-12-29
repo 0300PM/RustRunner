@@ -230,6 +230,7 @@ export default function App() {
       timeout_ms: timeoutMs,
       memory_limit_mb: memoryLimitMb,
       sandbox: settings?.sandbox_enabled ?? true,
+      security_profile: settings?.security_profile ?? "restricted",
     };
   }, [activeTab, args, stdin, timeoutMs, memoryLimitMb, settings]);
 
