@@ -1,5 +1,6 @@
 pub mod config;
 pub mod core;
+pub mod analyzer;
 pub mod benchmark;
 pub mod database;
 pub mod monitor;
