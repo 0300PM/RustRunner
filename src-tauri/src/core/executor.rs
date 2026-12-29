@@ -9,6 +9,7 @@ use crate::core::error::{AppError, AppResult};
 use crate::process::{
     self, CommandSpec, CompileOutput, ProcessOutput, ProcessRegistry, RunRequest,
 };
+use crate::runners::provider::LanguageProvider;
 use crate::runners::{self, CompilePlan, Language};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -45,6 +46,8 @@ pub fn prepare(
     let source_path = temp_dir.path().join(name);
     std::fs::write(&source_path, code).map_err(AppError::Io)?;
     let runner = runners::runner_for(language);
+    let provider = runners::provider::StaticProvider::new(language);
+    provider.validate(&source_path)?;
     let plan = runner.plan(&source_path, &tool.to_string_lossy(), temp_dir.path())?;
     Ok(ExecutionArtifacts {
         temp_dir,
