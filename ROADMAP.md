@@ -25,29 +25,30 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Zadanie | Status | Uwagi |
 |---|---|---|
 | Wielokrotne wykonywanie benchmarków | COMPLETED | `benchmark/mod.rs` |
-| Rozgrzewka programu (warmup) | TODO | |
+| Rozgrzewka programu (warmup) | COMPLETED | `warmup_runs`, `delay_ms` |
 | Mediana, średnia, odchylenie standardowe | COMPLETED | |
 | Peak RAM, CPU | COMPLETED | |
 | Porównywanie implementacji w różnych językach | IN_PROGRESS | tabela + wykres, brak zapisu zestawów |
-| Wykrywanie anomalii w wynikach | TODO | |
+| Wykrywanie anomalii w wynikach | COMPLETED | `benchmark/anomaly.rs` |
 | Wykresy wydajności | COMPLETED | wykres słupkowy w panelu Benchmark |
 | Eksport raportów (CSV/JSON/HTML) | COMPLETED | |
-| Zapisywanie zestawów benchmarków | TODO | |
-| Tryb Advanced Benchmark (konfiguracja) | TODO | częściowo: powtórzenia, limity, stdin |
+| Zapisywanie zestawów benchmarków | COMPLETED | tabela `benchmark_sets` |
+| Tryb Advanced Benchmark (konfiguracja) | IN_PROGRESS | powtórzenia, warmup, delay, limity, stdin |
 
 ## FAZA 3 — Rozbudowa języków
 
 | Zadanie | Status | Uwagi |
 |---|---|---|
 | Go, Java, Kotlin, C# | COMPLETED | |
-| PHP, Ruby, Swift, Zig, Lua, Bash, PowerShell | TODO | |
-| System Language Providers (detect/validate/build/run/terminate/get_version) | IN_PROGRESS | trait `LanguageRunner` istnieje, brak walidacji i dynamicznej rejestracji |
+| PHP, Ruby, Lua, Bash, PowerShell | COMPLETED | 15 języków łącznie |
+| Swift, Zig | TODO | |
+| System Language Providers (detect/validate/build/run/terminate/get_version) | IN_PROGRESS | trait `LanguageProvider` + `StaticProvider`; brak dynamicznej rejestracji |
 
 ## FAZA 4 — System projektów i workspace
 
 | Zadanie | Status | Uwagi |
 |---|---|---|
-| Workspace i eksplorator (rozwijanie katalogów) | IN_PROGRESS | lista jednopoziomowa |
+| Workspace i eksplorator (rozwijanie katalogów) | COMPLETED | rekurencyjne listowanie z limitem głębokości |
 | Projekty wieloplikowe | TODO | |
 | Profile kompilacji / konfiguracja projektu | TODO | |
 | Wykrywanie systemów budowania (Cargo, CMake, npm, Maven, Gradle, Go) | TODO | |
@@ -97,13 +98,12 @@ Wszystkie zadania: `TODO` (pipeline, watch mode, harmonogram).
 Wszystkie zadania: `TODO` (porównywanie kompilatorów, flag, regresje).
 
 ## FAZA 15 — Stabilizacja
-Częściowo: logowanie (`tracing`), testy jednostkowe i integracyjne.
-`TODO`: migracje bazy, kopie konfiguracji, instalatory, dokumentacja użytkownika.
+Częściowo: logowanie (`tracing`), testy jednostkowe i integracyjne, wersjonowanie schematu bazy.
+`TODO`: kopie konfiguracji, instalatory, dokumentacja użytkownika.
 
 ## Znane problemy
 
 - Windows: brak pełnej izolacji procesu (brak Job Objects) — aplikacja to komunikuje.
-- Eksplorator nie rozwija podkatalogów.
 - Brak gotowych przykładów kodu i szablonów projektów.
 - Brak systemu pluginów (szkielet).
 
