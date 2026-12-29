@@ -83,9 +83,11 @@ pub async fn run_benchmark(
     request: BenchmarkRequest,
 ) -> CmdResult<BenchmarkResult> {
     let compiler_paths = state.settings().compiler_paths;
-    benchmark::run_benchmark(state.registry.clone(), request, &compiler_paths)
+    let result = benchmark::run_benchmark(state.registry.clone(), request, &compiler_paths)
         .await
-        .map_err(to_string_err)
+        .map_err(to_string_err)?;
+    let _ = state.database.save_benchmark_set(&result);
+    Ok(result)
 }
 
 #[tauri::command]

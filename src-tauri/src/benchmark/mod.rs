@@ -15,6 +15,8 @@ pub struct BenchmarkRequest {
     pub args: Vec<String>,
     pub stdin: String,
     pub repetitions: u32,
+    pub warmup_runs: u32,
+    pub delay_ms: u64,
     pub timeout_ms: u64,
     pub memory_limit_mb: u64,
     pub sandbox: bool,
@@ -29,6 +31,8 @@ impl Default for BenchmarkRequest {
             args: Vec::new(),
             stdin: String::new(),
             repetitions: 10,
+            warmup_runs: 0,
+            delay_ms: 0,
             timeout_ms: 10_000,
             memory_limit_mb: 512,
             sandbox: true,
@@ -118,6 +122,25 @@ pub async fn run_benchmark(
 
     let compile_time_ms = compile.as_ref().map(|c| c.duration_ms).unwrap_or(0.0);
     let repetitions = request.repetitions.clamp(1, 1000);
+    let warmup_runs = request.warmup_runs.min(repetitions);
+
+    for _ in 0..warmup_runs {
+        let mut args = artifacts.plan.runtime_args.clone();
+        args.extend(request.args.clone());
+        let _ = crate::process::execute(
+            registry.clone(),
+            crate::process::CommandSpec {
+                program: &artifacts.plan.runtime_program,
+                args: &args,
+                cwd: artifacts.temp_dir.path(),
+                stdin: Some(&request.stdin),
+                timeout_ms: request.timeout_ms,
+                memory_limit_mb: request.memory_limit_mb,
+                sandbox: request.sandbox,
+            },
+        )
+        .await?;
+    }
 
     let mut samples = Vec::with_capacity(repetitions as usize);
     let mut failures = 0u32;
@@ -125,7 +148,10 @@ pub async fn run_benchmark(
     let mut cpu_total = 0.0_f64;
     let mut last_exit_code = None;
 
-    for _ in 0..repetitions {
+    for index in 0..repetitions {
+        if index > 0 && request.delay_ms > 0 {
+            tokio::time::sleep(std::time::Duration::from_millis(request.delay_ms)).await;
+        }
         let mut args = artifacts.plan.runtime_args.clone();
         args.extend(request.args.clone());
         let (output, _) = crate::process::execute(
