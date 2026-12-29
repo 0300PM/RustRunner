@@ -1,0 +1,146 @@
+import { invoke } from "@tauri-apps/api/core";
+
+export type LanguageId =
+  | "rust"
+  | "c"
+  | "cpp"
+  | "python"
+  | "javascript"
+  | "typescript"
+  | "java"
+  | "go"
+  | "csharp"
+  | "kotlin";
+
+export interface CompileOutput {
+  success: boolean;
+  stdout: string;
+  stderr: string;
+  duration_ms: number;
+  exit_code: number | null;
+}
+
+export interface ProcessOutput {
+  stdout: string;
+  stderr: string;
+  exit_code: number | null;
+  timed_out: boolean;
+  cancelled: boolean;
+  duration_ms: number;
+  peak_memory_mb: number;
+  avg_cpu_percent: number;
+  sandbox_applied: boolean;
+  sandbox_note: string;
+}
+
+export interface ExecutionResult {
+  run_id: string;
+  language: string;
+  file_name: string;
+  compile: CompileOutput | null;
+  output: ProcessOutput | null;
+  success: boolean;
+  error: string | null;
+}
+
+export interface RunRequest {
+  language: LanguageId;
+  code: string;
+  file_name?: string | null;
+  args: string[];
+  stdin: string;
+  timeout_ms: number;
+  memory_limit_mb: number;
+  sandbox: boolean;
+}
+
+export interface BenchmarkStats {
+  runs: number;
+  failures: number;
+  compile_time_ms: number;
+  avg_ms: number;
+  min_ms: number;
+  max_ms: number;
+  median_ms: number;
+  std_dev_ms: number;
+  peak_memory_mb: number;
+  avg_cpu_percent: number;
+  exit_code: number | null;
+}
+
+export interface BenchmarkResult {
+  language: string;
+  file_name: string;
+  stats: BenchmarkStats;
+  samples_ms: number[];
+  error: string | null;
+}
+
+export interface BenchmarkRequest {
+  language: LanguageId;
+  code: string;
+  file_name?: string | null;
+  args: string[];
+  stdin: string;
+  repetitions: number;
+  timeout_ms: number;
+  memory_limit_mb: number;
+  sandbox: boolean;
+}
+
+export interface ToolchainStatus {
+  language: string;
+  available: boolean;
+  tool: string;
+  path: string | null;
+  version: string | null;
+  message: string | null;
+}
+
+export interface Settings {
+  theme: string;
+  font_size: number;
+  font_family: string;
+  default_timeout_ms: number;
+  default_memory_limit_mb: number;
+  benchmark_repetitions: number;
+  projects_dir: string;
+  compiler_paths: Record<string, string>;
+  sandbox_enabled: boolean;
+}
+
+export interface RunRecord {
+  id: string;
+  created_at: string;
+  language: string;
+  file_name: string;
+  compile_time_ms: number;
+  execution_time_ms: number;
+  memory_mb: number;
+  exit_code: number | null;
+  stdout: string;
+  stderr: string;
+}
+
+export interface HistoryFilter {
+  language?: string | null;
+  file_name?: string | null;
+  limit?: number | null;
+}
+
+export const api = {
+  runCode: (request: RunRequest) => invoke<ExecutionResult>("run_code", { request }),
+  buildCode: (request: RunRequest) => invoke<ExecutionResult>("build_code", { request }),
+  stopRun: () => invoke<boolean>("stop_run"),
+  runBenchmark: (request: BenchmarkRequest) =>
+    invoke<BenchmarkResult>("run_benchmark", { request }),
+  listToolchains: () => invoke<ToolchainStatus[]>("list_toolchains"),
+  getSettings: () => invoke<Settings>("get_settings"),
+  updateSettings: (settings: Settings) => invoke<Settings>("update_settings", { settings }),
+  listHistory: (filter?: HistoryFilter) => invoke<RunRecord[]>("list_history", { filter }),
+  deleteHistoryEntry: (id: string) => invoke<boolean>("delete_history_entry", { id }),
+  clearHistory: () => invoke<void>("clear_history"),
+  exportBenchmark: (format: "csv" | "json" | "html", results: BenchmarkResult[]) =>
+    invoke<string>("export_benchmark", { payload: { format, results } }),
+  detectLanguage: (path: string) => invoke<string | null>("detect_language", { path }),
+};

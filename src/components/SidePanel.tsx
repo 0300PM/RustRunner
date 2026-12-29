@@ -1,0 +1,146 @@
+import { useState } from "react";
+import { formatDate, formatMs } from "../lib/format";
+import type { RunRecord } from "../lib/api";
+
+export interface FileNode {
+  name: string;
+  path: string;
+  isDir: boolean;
+  children?: FileNode[];
+}
+
+interface Props {
+  projectName: string;
+  files: FileNode[];
+  history: RunRecord[];
+  onOpenFile: (path: string) => void;
+  onOpenHistory: (record: RunRecord) => void;
+  onDeleteHistory: (id: string) => void;
+  onClearHistory: () => void;
+  onRefreshFiles: () => void;
+}
+
+export function SidePanel({
+  projectName,
+  files,
+  history,
+  onOpenFile,
+  onOpenHistory,
+  onDeleteHistory,
+  onClearHistory,
+  onRefreshFiles,
+}: Props) {
+  const [tab, setTab] = useState<"files" | "history">("files");
+  const [filter, setFilter] = useState("");
+
+  const filteredHistory = history.filter(
+    (r) =>
+      filter.trim() === "" ||
+      r.file_name.toLowerCase().includes(filter.toLowerCase()) ||
+      r.language.toLowerCase().includes(filter.toLowerCase()),
+  );
+
+  return (
+    <aside className="side-panel">
+      <div className="side-tabs">
+        <button
+          className={tab === "files" ? "active" : ""}
+          onClick={() => setTab("files")}
+        >
+          Pliki
+        </button>
+        <button
+          className={tab === "history" ? "active" : ""}
+          onClick={() => setTab("history")}
+        >
+          Historia
+        </button>
+      </div>
+
+      {tab === "files" ? (
+        <div className="side-content">
+          <div className="side-header">
+            <span className="project-name">{projectName || "Bez projektu"}</span>
+            <button className="ghost small" onClick={onRefreshFiles} title="Odśwież">
+              ↻
+            </button>
+          </div>
+          <FileTree nodes={files} onOpen={onOpenFile} />
+          {files.length === 0 && (
+            <p className="muted">Brak plików. Utwórz nowy projekt lub otwórz plik.</p>
+          )}
+        </div>
+      ) : (
+        <div className="side-content">
+          <div className="side-header">
+            <input
+              className="input small"
+              placeholder="Filtruj historię..."
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+            <button className="ghost small" onClick={onClearHistory} title="Wyczyść historię">
+              ⌫
+            </button>
+          </div>
+          <div className="history-list">
+            {filteredHistory.map((r) => (
+              <div key={r.id} className="history-item" onClick={() => onOpenHistory(r)}>
+                <div className="history-row">
+                  <span className="history-file">{r.file_name}</span>
+                  <span className="badge">{r.language}</span>
+                </div>
+                <div className="history-row small">
+                  <span>{formatDate(r.created_at)}</span>
+                  <span>{formatMs(r.execution_time_ms)}</span>
+                </div>
+                <div className="history-row small">
+                  <span>exit: {r.exit_code ?? "—"}</span>
+                  <button
+                    className="ghost small"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteHistory(r.id);
+                    }}
+                  >
+                    Usuń
+                  </button>
+                </div>
+              </div>
+            ))}
+            {filteredHistory.length === 0 && <p className="muted">Brak wpisów historii.</p>}
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+}
+
+function FileTree({
+  nodes,
+  onOpen,
+}: {
+  nodes: FileNode[];
+  onOpen: (path: string) => void;
+}) {
+  return (
+    <div className="file-tree">
+      {nodes.map((node) =>
+        node.isDir ? (
+          <div key={node.path} className="file-node dir">
+            <span className="file-icon">▾</span>
+            <span className="file-name">{node.name}</span>
+            <div className="file-children">
+              <FileTree nodes={node.children ?? []} onOpen={onOpen} />
+            </div>
+          </div>
+        ) : (
+          <button key={node.path} className="file-node file" onClick={() => onOpen(node.path)}>
+            <span className="file-icon">▸</span>
+            <span className="file-name">{node.name}</span>
+          </button>
+        ),
+      )}
+    </div>
+  );
+}
