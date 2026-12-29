@@ -9,6 +9,9 @@ use crate::core::executor::{self, ExecutionResult};
 use crate::database::{HistoryFilter, RunRecord};
 use crate::process::RunRequest;
 use crate::runners::{self, ToolchainStatus};
+use crate::security::SecurityProfile;
+use crate::testlab::runner::TestLabRequest;
+use crate::testlab::TestSuiteResult;
 use crate::ui::state::AppState;
 
 type CmdResult<T> = Result<T, String>;
@@ -88,6 +91,38 @@ pub async fn run_benchmark(
         .map_err(to_string_err)?;
     let _ = state.database.save_benchmark_set(&result);
     Ok(result)
+}
+
+#[tauri::command]
+pub async fn run_tests(
+    state: State<'_, Arc<AppState>>,
+    request: TestLabRequest,
+) -> CmdResult<TestSuiteResult> {
+    let compiler_paths = state.settings().compiler_paths;
+    crate::testlab::runner::run_suite(state.registry.clone(), request, &compiler_paths)
+        .await
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
+pub fn list_security_profiles() -> Vec<ProfileInfo> {
+    SecurityProfile::all()
+        .iter()
+        .map(|p| ProfileInfo {
+            id: p.id().to_string(),
+            description: p.description().to_string(),
+            warning: p.warning().to_string(),
+            limits: p.limits(),
+        })
+        .collect()
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ProfileInfo {
+    pub id: String,
+    pub description: String,
+    pub warning: String,
+    pub limits: crate::security::ProfileLimits,
 }
 
 #[tauri::command]
