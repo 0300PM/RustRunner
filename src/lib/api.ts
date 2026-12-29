@@ -332,6 +332,13 @@ export interface RegressionReport {
   improvements: number;
 }
 
+export interface DebugCapability {
+  language: string;
+  supported: boolean;
+  adapter: string | null;
+  reason: string;
+}
+
 export interface Breakpoint {
   line: number;
   verified: boolean;
@@ -538,8 +545,15 @@ export const api = {
   listBenchmarkTrends: () => invoke<TrendReport[]>("list_benchmark_trends"),
   editorDiagnostics: (path: string, content: string) =>
     invoke<EditorDiagnostic[]>("editor_diagnostics", { path, content }),
-  debugStart: (code: string, breakpoints: number[], fileName?: string | null) =>
-    invoke<DebugSnapshot>("debug_start", { code, breakpoints, fileName }),
+  debugStart: (
+    code: string,
+    breakpoints: number[],
+    fileName?: string | null,
+    language?: LanguageId,
+  ) =>
+    invoke<DebugSnapshot>("debug_start", { code, breakpoints, fileName, language }),
+  debugCapability: (language: LanguageId) =>
+    invoke<DebugCapability>("debug_capability", { language }),
   debugStep: (kind: "over" | "into" | "out") =>
     invoke<DebugSnapshot>("debug_step", { kind }),
   debugContinue: () => invoke<DebugSnapshot>("debug_continue"),

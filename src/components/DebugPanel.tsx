@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "../lib/api";
-import type { DebugSnapshot, LanguageId } from "../lib/api";
+import type { DebugCapability, DebugSnapshot, LanguageId } from "../lib/api";
 
 interface Props {
   language: LanguageId;
@@ -43,9 +43,24 @@ export function DebugPanel({ language, code, fileName, breakpoints, onError }: P
     return [...merged].sort((a, b) => a - b);
   }, [breakpoints, manualLines]);
 
+  const [capability, setCapability] = useState<DebugCapability | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .debugCapability(language)
+      .then((cap) => {
+        if (!cancelled) setCapability(cap);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [language]);
+
   const start = useCallback(() => {
-    void run(() => api.debugStart(code, activeBreakpoints, fileName));
-  }, [activeBreakpoints, code, fileName, run]);
+    void run(() => api.debugStart(code, activeBreakpoints, fileName, language));
+  }, [activeBreakpoints, code, fileName, language, run]);
 
   const stop = useCallback(async () => {
     try {
@@ -56,11 +71,10 @@ export function DebugPanel({ language, code, fileName, breakpoints, onError }: P
     }
   }, [onError]);
 
-  if (language !== "python") {
+  if (capability && !capability.supported) {
     return (
       <p className="muted">
-        Debugger jest obecnie dostępny dla Pythona (DAP przez debugpy). Dla języka{" "}
-        {language} brak adaptera — nie udajemy, że działa.
+        {capability.reason} (język: {language}).
       </p>
     );
   }
