@@ -1,3 +1,4 @@
+pub mod dashboard;
 pub mod procmon;
 
 use std::sync::Mutex;
