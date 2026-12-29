@@ -131,6 +131,40 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub fn create_config_backup(state: State<'_, Arc<AppState>>) -> CmdResult<String> {
+    let base = crate::database::database_path()
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| std::path::PathBuf::from("."));
+    crate::config::backup::create_backup(&base, &state.settings())
+        .map(|p| p.to_string_lossy().to_string())
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
+pub fn list_config_backups() -> Vec<String> {
+    let base = crate::database::database_path()
+        .parent()
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| std::path::PathBuf::from("."));
+    crate::config::backup::list_backups(&base)
+        .into_iter()
+        .map(|p| p.to_string_lossy().to_string())
+        .collect()
+}
+
+#[tauri::command]
+pub fn restore_config_backup(
+    state: State<'_, Arc<AppState>>,
+    path: String,
+) -> CmdResult<crate::config::Settings> {
+    let settings = crate::config::backup::restore_backup(std::path::Path::new(&path))
+        .map_err(to_string_err)?;
+    state.update_settings(settings.clone()).map_err(to_string_err)?;
+    Ok(settings)
+}
+
+#[tauri::command]
 pub async fn run_perflab(
     state: State<'_, Arc<AppState>>,
     language: String,
