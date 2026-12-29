@@ -20,6 +20,20 @@ export type LanguageId =
   | "zig"
   | (string & {});
 
+export interface TrendPoint {
+  label: string;
+  median_ms: number;
+  peak_memory_mb: number;
+}
+
+export interface TrendReport {
+  language: string;
+  file_name: string;
+  points: TrendPoint[];
+  direction: string;
+  change_percent: number;
+}
+
 export interface EditorDiagnostic {
   line: number;
   column: number;
@@ -449,6 +463,19 @@ export const api = {
   listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
   listSnippets: (language: LanguageId) => invoke<Snippet[]>("list_snippets", { language }),
   analyzeProject: (root: string) => invoke<ProjectProfile>("analyze_project", { root }),
+  recordBenchmarkTrend: (
+    language: string,
+    fileName: string,
+    medianMs: number,
+    peakMemoryMb: number,
+  ) =>
+    invoke<TrendReport>("record_benchmark_trend", {
+      language,
+      fileName,
+      medianMs,
+      peakMemoryMb,
+    }),
+  listBenchmarkTrends: () => invoke<TrendReport[]>("list_benchmark_trends"),
   editorDiagnostics: (path: string, content: string) =>
     invoke<EditorDiagnostic[]>("editor_diagnostics", { path, content }),
   debugStart: (code: string, breakpoints: number[], fileName?: string | null) =>

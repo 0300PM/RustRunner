@@ -5,6 +5,7 @@ import { CodeQualityPanel } from "./CodeQualityPanel";
 import { RegressionPanel } from "./RegressionPanel";
 import { PerfLabPanel } from "./PerfLabPanel";
 import { DebugPanel } from "./DebugPanel";
+import { TrendPanel } from "./TrendPanel";
 import type {
   AnalysisReport,
   BenchmarkResult,
@@ -53,7 +54,8 @@ type BottomTab =
   | "quality"
   | "regression"
   | "perflab"
-  | "debug";
+  | "debug"
+  | "trends";
 
 export function BottomPanel({
   result,
@@ -118,6 +120,7 @@ export function BottomPanel({
         <BottomTabButton id="regression" label="Regresje" current={tab} onClick={setTab} />
         <BottomTabButton id="perflab" label="Perf Lab" current={tab} onClick={setTab} />
         <BottomTabButton id="debug" label="Debugger" current={tab} onClick={setTab} />
+        <BottomTabButton id="trends" label="Trendy" current={tab} onClick={setTab} />
       </div>
       <div className="bottom-body">
         {tab === "console" && (
@@ -225,6 +228,7 @@ export function BottomPanel({
           />
         )}
         {tab === "regression" && <RegressionPanel />}
+        {tab === "trends" && <TrendPanel />}
         {tab === "debug" && activeTab && (
           <DebugPanel
             language={activeTab.language}

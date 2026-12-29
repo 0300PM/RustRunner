@@ -311,6 +311,16 @@ export default function App() {
     try {
       const res = await api.runBenchmark({ ...request, repetitions, warmup_runs: 0, delay_ms: 0 });
       setBench((prev) => [...prev, res]);
+      if (res.stats && !res.error) {
+        await api
+          .recordBenchmarkTrend(
+            res.language,
+            res.file_name,
+            res.stats.median_ms,
+            res.stats.peak_memory_mb,
+          )
+          .catch(() => undefined);
+      }
     } catch (err) {
       setStatusMessage(`Benchmark nie powiódł się: ${String(err)}`);
     } finally {
