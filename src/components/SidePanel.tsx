@@ -2,6 +2,7 @@ import { useState } from "react";
 import { formatDate, formatMs } from "../lib/format";
 import { ProjectPanel } from "./ProjectPanel";
 import { SearchPanel } from "./SearchPanel";
+import { AutomationPanel } from "./AutomationPanel";
 import type { RunRecord, Snippet } from "../lib/api";
 
 export interface FileNode {
@@ -25,6 +26,7 @@ interface Props {
   projectDir: string | null;
   onProjectOutput: (text: string) => void;
   onOpenSearchHit: (path: string, line: number) => void;
+  onAutomationOutput: (text: string) => void;
 }
 
 export function SidePanel({
@@ -41,8 +43,11 @@ export function SidePanel({
   projectDir,
   onProjectOutput,
   onOpenSearchHit,
+  onAutomationOutput,
 }: Props) {
-  const [tab, setTab] = useState<"files" | "history" | "snippets" | "project" | "search">("files");
+  const [tab, setTab] = useState<
+    "files" | "history" | "snippets" | "project" | "search" | "automation"
+  >("files");
   const [filter, setFilter] = useState("");
 
   const filteredHistory = history.filter(
@@ -85,6 +90,12 @@ export function SidePanel({
         >
           Szukaj
         </button>
+        <button
+          className={tab === "automation" ? "active" : ""}
+          onClick={() => setTab("automation")}
+        >
+          Pipeline
+        </button>
       </div>
 
       {tab === "files" ? (
@@ -99,6 +110,10 @@ export function SidePanel({
           {files.length === 0 && (
             <p className="muted">Brak plików. Utwórz nowy projekt lub otwórz plik.</p>
           )}
+        </div>
+      ) : tab === "automation" ? (
+        <div className="side-content">
+          <AutomationPanel projectDir={projectDir} onOutput={onAutomationOutput} />
         </div>
       ) : tab === "search" ? (
         <div className="side-content">

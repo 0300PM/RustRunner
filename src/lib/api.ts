@@ -290,6 +290,37 @@ export interface RegressionReport {
   improvements: number;
 }
 
+export interface PipelineStep {
+  name: string;
+  program: string;
+  args: string[];
+  continue_on_error: boolean;
+}
+
+export interface Pipeline {
+  name: string;
+  steps: PipelineStep[];
+}
+
+export interface StepOutcome {
+  name: string;
+  success: boolean;
+  exit_code: number | null;
+  output: string;
+  duration_ms: number;
+}
+
+export interface PipelineOutcome {
+  name: string;
+  success: boolean;
+  steps: StepOutcome[];
+}
+
+export interface WatchState {
+  path: string;
+  last_modified: number | null;
+}
+
 export interface SearchHit {
   path: string;
   line: number;
@@ -342,6 +373,12 @@ export const api = {
   listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
   listSnippets: (language: LanguageId) => invoke<Snippet[]>("list_snippets", { language }),
   analyzeProject: (root: string) => invoke<ProjectProfile>("analyze_project", { root }),
+  runPipeline: (root: string, pipeline: Pipeline, timeoutMs?: number) =>
+    invoke<PipelineOutcome>("run_pipeline", { root, pipeline, timeoutMs }),
+  loadPipeline: (root: string) => invoke<Pipeline | null>("load_pipeline", { root }),
+  savePipeline: (root: string, pipeline: Pipeline) =>
+    invoke<string>("save_pipeline", { root, pipeline }),
+  watchSnapshot: (root: string) => invoke<WatchState>("watch_snapshot", { root }),
   searchInProject: (root: string, query: SearchQuery) =>
     invoke<SearchHit[]>("search_in_project", { root, query }),
   listPaletteCommands: (query?: string) =>

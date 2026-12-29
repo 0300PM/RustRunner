@@ -1124,3 +1124,32 @@ body {
 .search-hit-path {
   font-weight: 600;
 }
+
+.automation {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.automation-row {
+  display: flex;
+  gap: 6px;
+}
+
+.automation-step {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  background: var(--bg-3);
+}
+
+.automation-outcome {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
