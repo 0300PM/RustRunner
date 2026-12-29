@@ -5,6 +5,13 @@ use tokio::process::Command;
 use crate::security::profile::SecurityProfile;
 
 static MEMORY_LIMIT_MB: AtomicI64 = AtomicI64::new(0);
+#[cfg(test)]
+static TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+#[cfg(test)]
+fn lock_tests() -> std::sync::MutexGuard<'static, ()> {
+    TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner())
+}
 
 #[derive(Debug, Clone)]
 pub struct SandboxResult {
@@ -117,6 +124,7 @@ mod tests {
 
     #[test]
     fn profile_sets_memory_and_note() {
+        let _guard = lock_tests();
         let mut command = Command::new("echo");
         let result = apply_profile(&mut command, SecurityProfile::Sandbox, 1024);
         assert_eq!(current_memory_limit_mb(), 256);
@@ -125,6 +133,7 @@ mod tests {
 
     #[test]
     fn trusted_profile_has_no_effective_limit() {
+        let _guard = lock_tests();
         let mut command = Command::new("echo");
         let result = apply_profile(&mut command, SecurityProfile::Trusted, 64);
         assert_eq!(current_memory_limit_mb(), 64);
@@ -133,6 +142,7 @@ mod tests {
 
     #[test]
     fn unsupported_result_is_explicit() {
+        let _guard = lock_tests();
         let result = SandboxResult::unsupported("test");
         assert!(!result.applied);
         assert!(result.note.contains("sandbox"));
