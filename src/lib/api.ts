@@ -411,6 +411,18 @@ export interface PipelineOutcome {
   steps: StepOutcome[];
 }
 
+export interface ScheduleEntry {
+  name: string;
+  pipeline: string;
+  interval_minutes: number;
+  enabled: boolean;
+  last_run: string | null;
+}
+
+export interface Schedule {
+  entries: ScheduleEntry[];
+}
+
 export interface WatchRun {
   root: string;
   changed: boolean;
@@ -517,6 +529,11 @@ export const api = {
   savePipeline: (root: string, pipeline: Pipeline) =>
     invoke<string>("save_pipeline", { root, pipeline }),
   watchSnapshot: (root: string) => invoke<WatchState>("watch_snapshot", { root }),
+  loadSchedule: (root: string) => invoke<Schedule>("load_schedule", { root }),
+  saveSchedule: (root: string, schedule: Schedule) =>
+    invoke<string>("save_schedule", { root, schedule }),
+  runDueSchedules: (root: string, timeoutMs?: number) =>
+    invoke<PipelineOutcome[]>("run_due_schedules", { root, timeoutMs }),
   watchOnce: (root: string, previous: WatchState, timeoutMs?: number) =>
     invoke<WatchRun>("watch_once", { root, previous, timeoutMs }),
   searchInProject: (root: string, query: SearchQuery) =>

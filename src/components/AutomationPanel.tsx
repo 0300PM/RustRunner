@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "../lib/api";
-import type { Pipeline, PipelineOutcome, WatchState } from "../lib/api";
+import type { Pipeline, PipelineOutcome, Schedule, WatchState } from "../lib/api";
 
 interface Props {
   projectDir: string | null;
@@ -21,10 +21,19 @@ export function AutomationPanel({ projectDir, onOutput }: Props) {
   const [watching, setWatching] = useState(false);
   const [watchState, setWatchState] = useState<WatchState | null>(null);
   const [watchLog, setWatchLog] = useState<string[]>([]);
+  const [schedule, setSchedule] = useState<Schedule>({ entries: [] });
+  const [scheduleName, setScheduleName] = useState("");
+  const [scheduleInterval, setScheduleInterval] = useState(30);
 
   useEffect(() => {
     if (!projectDir) return;
     let cancelled = false;
+    api
+      .loadSchedule(projectDir)
+      .then((loaded) => {
+        if (!cancelled) setSchedule(loaded);
+      })
+      .catch(() => undefined);
     api
       .loadPipeline(projectDir)
       .then((loaded) => {
@@ -116,6 +125,49 @@ export function AutomationPanel({ projectDir, onOutput }: Props) {
     };
   }, [watching, projectDir, watchState]);
 
+  const addScheduleEntry = useCallback(async () => {
+    if (!projectDir || !scheduleName.trim()) return;
+    const next: Schedule = {
+      entries: [
+        ...schedule.entries,
+        {
+          name: scheduleName.trim(),
+          pipeline: pipeline.name,
+          interval_minutes: Math.max(1, scheduleInterval),
+          enabled: true,
+          last_run: null,
+        },
+      ],
+    };
+    setSchedule(next);
+    setScheduleName("");
+    try {
+      await api.saveSchedule(projectDir, next);
+      setError(null);
+    } catch (err) {
+      setError(String(err));
+    }
+  }, [projectDir, scheduleName, scheduleInterval, schedule, pipeline.name]);
+
+  const runDue = useCallback(async () => {
+    if (!projectDir) return;
+    setBusy(true);
+    try {
+      const results = await api.runDueSchedules(projectDir);
+      onOutput(
+        results.length === 0
+          ? "Harmonogram: nic nie wymaga uruchomienia"
+          : results.map((r) => `[${r.success ? "OK" : "BŁĄD"}] ${r.name}`).join("\n"),
+      );
+      setSchedule(await api.loadSchedule(projectDir));
+      setError(null);
+    } catch (err) {
+      setError(String(err));
+    } finally {
+      setBusy(false);
+    }
+  }, [projectDir, onOutput]);
+
   if (!projectDir) {
     return <p className="muted">Otwórz katalog projektu, aby zdefiniować pipeline.</p>;
   }
@@ -159,6 +211,37 @@ export function AutomationPanel({ projectDir, onOutput }: Props) {
             : "Watch mode sprawdza zmiany co 1,5 s"}
         </span>
       </div>
+      <div className="automation-row">
+        <input
+          className="input"
+          placeholder="nazwa wpisu harmonogramu"
+          value={scheduleName}
+          onChange={(e) => setScheduleName(e.target.value)}
+        />
+        <input
+          className="input"
+          type="number"
+          min={1}
+          style={{ width: 90 }}
+          value={scheduleInterval}
+          onChange={(e) => setScheduleInterval(Number(e.target.value) || 1)}
+        />
+        <button className="btn ghost" onClick={() => void addScheduleEntry()}>
+          Dodaj do harmonogramu
+        </button>
+        <button className="btn ghost" disabled={busy} onClick={() => void runDue()}>
+          Uruchom zaległe
+        </button>
+      </div>
+      {schedule.entries.length > 0 && (
+        <div className="muted">
+          Harmonogram:{" "}
+          {schedule.entries
+            .map((e) => `${e.name} (co ${e.interval_minutes} min${e.last_run ? `, ostatnio ${e.last_run}` : ""})`)
+            .join(" · ")}
+        </div>
+      )}
+
       {watchLog.length > 0 && (
         <div className="muted">Uruchomienia watch: {watchLog.join(" · ")}</div>
       )}
