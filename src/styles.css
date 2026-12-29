@@ -1009,3 +1009,21 @@ body {
   gap: 4px;
   color: var(--muted);
 }
+
+.regression {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.regression-head {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.regression-summary {
+  font-weight: 600;
+}

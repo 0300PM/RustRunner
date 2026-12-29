@@ -266,6 +266,30 @@ export interface ProjectProfile {
   sources: string[];
 }
 
+export interface BenchmarkRecord {
+  id: string;
+  created_at: string;
+  language: string;
+  file_name: string;
+  result: BenchmarkResult;
+}
+
+export interface Regression {
+  language: string;
+  file_name: string;
+  metric: string;
+  previous: number;
+  current: number;
+  change_percent: number;
+  regressed: boolean;
+}
+
+export interface RegressionReport {
+  comparisons: Regression[];
+  regressions: number;
+  improvements: number;
+}
+
 export interface RunRecord {
   id: string;
   created_at: string;
@@ -298,6 +322,11 @@ export const api = {
   listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
   listSnippets: (language: LanguageId) => invoke<Snippet[]>("list_snippets", { language }),
   analyzeProject: (root: string) => invoke<ProjectProfile>("analyze_project", { root }),
+  listBenchmarkSets: (limit?: number) =>
+    invoke<BenchmarkRecord[]>("list_benchmark_sets", { limit }),
+  deleteBenchmarkSet: (id: string) => invoke<boolean>("delete_benchmark_set", { id }),
+  compareBenchmarks: (previousId: string, currentId: string) =>
+    invoke<RegressionReport>("compare_benchmarks", { previousId, currentId }),
   saveProjectProfile: (root: string, profile: ProjectProfile) =>
     invoke<string>("save_project_profile", { root, profile }),
   runProjectCommand: (root: string, command: string[], timeoutMs?: number) =>

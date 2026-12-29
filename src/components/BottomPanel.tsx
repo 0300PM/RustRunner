@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { formatMs, formatMb, formatPercent } from "../lib/format";
 import { TestLabPanel } from "./TestLabPanel";
 import { CodeQualityPanel } from "./CodeQualityPanel";
+import { RegressionPanel } from "./RegressionPanel";
 import type { AnalysisReport, BenchmarkResult, ExecutionResult, TestCase, TestSuiteResult } from "../lib/api";
 
 interface Props {
@@ -29,7 +30,16 @@ interface Props {
   onRunAnalysis: () => void;
 }
 
-type BottomTab = "console" | "errors" | "build" | "benchmark" | "performance" | "io" | "tests" | "quality";
+type BottomTab =
+  | "console"
+  | "errors"
+  | "build"
+  | "benchmark"
+  | "performance"
+  | "io"
+  | "tests"
+  | "quality"
+  | "regression";
 
 export function BottomPanel({
   result,
@@ -88,6 +98,7 @@ export function BottomPanel({
         <BottomTabButton id="io" label="Input" current={tab} onClick={setTab} />
         <BottomTabButton id="tests" label="Test Lab" current={tab} onClick={setTab} />
         <BottomTabButton id="quality" label="Code Quality" current={tab} onClick={setTab} />
+        <BottomTabButton id="regression" label="Regresje" current={tab} onClick={setTab} />
       </div>
       <div className="bottom-body">
         {tab === "console" && (
@@ -194,6 +205,7 @@ export function BottomPanel({
             onExport={onExportTests}
           />
         )}
+        {tab === "regression" && <RegressionPanel />}
         {tab === "quality" && (
           <CodeQualityPanel report={analysis} running={analysisRunning} onRun={onRunAnalysis} />
         )}
