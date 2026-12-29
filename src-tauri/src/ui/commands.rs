@@ -458,7 +458,7 @@ pub fn save_project_profile(
 
 #[tauri::command]
 pub async fn run_project_command(
-    state: State<'_, Arc<AppState>>,
+    _state: State<'_, Arc<AppState>>,
     root: String,
     command: Vec<String>,
     timeout_ms: Option<u64>,
