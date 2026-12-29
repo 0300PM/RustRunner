@@ -136,6 +136,10 @@ impl ProcessRegistry {
     pub fn active_count(&self) -> usize {
         self.running.lock().map(|m| m.len()).unwrap_or(0)
     }
+
+    pub fn last_active_id(&self) -> Option<u64> {
+        self.running.lock().ok()?.keys().max().copied()
+    }
 }
 
 pub struct CommandSpec<'a> {

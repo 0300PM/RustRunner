@@ -33,6 +33,7 @@ pub fn run() {
             ui::commands::run_code,
             ui::commands::build_code,
             ui::commands::cancel_run,
+            ui::commands::stop_run,
             ui::commands::run_benchmark,
             ui::commands::list_toolchains,
             ui::commands::get_settings,

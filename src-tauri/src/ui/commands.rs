@@ -62,13 +62,19 @@ pub async fn build_code(
 
 #[tauri::command]
 pub async fn cancel_run(state: State<'_, Arc<AppState>>, run_id: Option<u64>) -> CmdResult<bool> {
-    match run_id {
-        Some(id) => Ok(state.registry.cancel(id)),
-        None => {
-            state.registry.cancel_all();
-            Ok(true)
-        }
+    if let Some(id) = run_id {
+        return Ok(state.registry.cancel(id));
     }
+    let cancelled = state.registry.active_count() > 0;
+    state.registry.cancel_all();
+    Ok(cancelled)
+}
+
+#[tauri::command]
+pub fn stop_run(state: State<'_, Arc<AppState>>) -> bool {
+    let cancelled = state.registry.active_count() > 0;
+    state.registry.cancel_all();
+    cancelled
 }
 
 #[tauri::command]
