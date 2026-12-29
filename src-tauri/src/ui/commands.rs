@@ -131,6 +131,27 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub fn compare_benchmarks(
+    state: State<'_, Arc<AppState>>,
+    previous_id: String,
+    current_id: String,
+) -> CmdResult<crate::reports::RegressionReport> {
+    let sets = state
+        .database
+        .list_benchmark_sets(Some(500))
+        .map_err(to_string_err)?;
+    let previous = sets
+        .iter()
+        .find(|r| r.id == previous_id)
+        .ok_or_else(|| "nie znaleziono poprzedniego zestawu".to_string())?;
+    let current = sets
+        .iter()
+        .find(|r| r.id == current_id)
+        .ok_or_else(|| "nie znaleziono bieżącego zestawu".to_string())?;
+    Ok(crate::reports::compare_runs(&previous.result, &current.result))
+}
+
+#[tauri::command]
 pub fn analyze_project(root: String) -> CmdResult<crate::project::ProjectProfile> {
     crate::project::analyze_project(std::path::Path::new(&root)).map_err(to_string_err)
 }
