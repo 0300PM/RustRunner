@@ -20,6 +20,11 @@ export type LanguageId =
   | "zig"
   | (string & {});
 
+export interface Shortcut {
+  action: string;
+  keys: string;
+}
+
 export interface TrendPoint {
   label: string;
   median_ms: number;
@@ -463,6 +468,10 @@ export const api = {
   listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
   listSnippets: (language: LanguageId) => invoke<Snippet[]>("list_snippets", { language }),
   analyzeProject: (root: string) => invoke<ProjectProfile>("analyze_project", { root }),
+  listShortcuts: () => invoke<Shortcut[]>("list_shortcuts"),
+  saveShortcut: (action: string, keys: string) =>
+    invoke<Shortcut[]>("save_shortcut", { action, keys }),
+  resetShortcuts: () => invoke<Shortcut[]>("reset_shortcuts"),
   recordBenchmarkTrend: (
     language: string,
     fileName: string,

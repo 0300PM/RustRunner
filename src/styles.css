@@ -1237,3 +1237,22 @@ body {
   width: 10px !important;
   height: 10px !important;
 }
+
+.shortcuts-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.shortcut-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+
+.shortcut-input {
+  width: 140px;
+  text-align: right;
+}
