@@ -131,6 +131,28 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub fn list_benchmark_sets(
+    state: State<'_, Arc<AppState>>,
+    limit: Option<u32>,
+) -> CmdResult<Vec<crate::database::BenchmarkRecord>> {
+    state
+        .database
+        .list_benchmark_sets(limit)
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
+pub fn delete_benchmark_set(
+    state: State<'_, Arc<AppState>>,
+    id: String,
+) -> CmdResult<bool> {
+    state
+        .database
+        .delete_benchmark_set(&id)
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
 pub fn compare_benchmarks(
     state: State<'_, Arc<AppState>>,
     previous_id: String,

@@ -42,6 +42,8 @@ pub fn run() {
             ui::commands::run_tests,
             ui::commands::analyze_code,
             ui::commands::list_snippets,
+            ui::commands::list_benchmark_sets,
+            ui::commands::delete_benchmark_set,
             ui::commands::compare_benchmarks,
             ui::commands::analyze_project,
             ui::commands::save_project_profile,
