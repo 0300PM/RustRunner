@@ -1,0 +1,145 @@
+use std::sync::Arc;
+
+use serde::{Deserialize, Serialize};
+use tauri::State;
+
+use crate::benchmark::{self, BenchmarkRequest, BenchmarkResult};
+use crate::config::Settings;
+use crate::core::executor::{self, ExecutionResult};
+use crate::database::{HistoryFilter, RunRecord};
+use crate::process::RunRequest;
+use crate::runners::{self, ToolchainStatus};
+use crate::ui::state::AppState;
+
+type CmdResult<T> = Result<T, String>;
+
+fn to_string_err<E: std::fmt::Display>(err: E) -> String {
+    err.to_string()
+}
+
+#[tauri::command]
+pub async fn run_code(
+    state: State<'_, Arc<AppState>>,
+    request: RunRequest,
+) -> CmdResult<ExecutionResult> {
+    let compiler_paths = state.settings().compiler_paths;
+    let registry = state.registry.clone();
+    let result = executor::run(registry, request, &compiler_paths)
+        .await
+        .map_err(to_string_err)?;
+    let summary = executor::summarize(&result);
+    let _ = state.database.insert_run(&summary);
+    Ok(result)
+}
+
+#[tauri::command]
+pub async fn build_code(
+    state: State<'_, Arc<AppState>>,
+    request: RunRequest,
+) -> CmdResult<ExecutionResult> {
+    let compiler_paths = state.settings().compiler_paths;
+    let language = runners::Language::from_id(&request.language).map_err(to_string_err)?;
+    let artifacts =
+        executor::prepare(language, &request.code, request.file_name.as_deref(), &compiler_paths)
+            .map_err(to_string_err)?;
+    let compile = executor::compile_artifacts(&artifacts)
+        .await
+        .map_err(to_string_err)?;
+    Ok(ExecutionResult {
+        run_id: uuid::Uuid::new_v4().to_string(),
+        language: language.id().to_string(),
+        file_name: artifacts
+            .source_path
+            .file_name()
+            .map(|f| f.to_string_lossy().to_string())
+            .unwrap_or_default(),
+        compile: compile.clone(),
+        output: None,
+        success: compile.as_ref().map(|c| c.success).unwrap_or(true),
+        error: None,
+    })
+}
+
+#[tauri::command]
+pub async fn cancel_run(state: State<'_, Arc<AppState>>, run_id: Option<u64>) -> CmdResult<bool> {
+    match run_id {
+        Some(id) => Ok(state.registry.cancel(id)),
+        None => {
+            state.registry.cancel_all();
+            Ok(true)
+        }
+    }
+}
+
+#[tauri::command]
+pub async fn run_benchmark(
+    state: State<'_, Arc<AppState>>,
+    request: BenchmarkRequest,
+) -> CmdResult<BenchmarkResult> {
+    let compiler_paths = state.settings().compiler_paths;
+    benchmark::run_benchmark(state.registry.clone(), request, &compiler_paths)
+        .await
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
+pub fn list_toolchains(state: State<'_, Arc<AppState>>) -> Vec<ToolchainStatus> {
+    let settings = state.settings();
+    runners::Language::all()
+        .iter()
+        .map(|lang| runners::toolchain_status(*lang, &settings.compiler_paths))
+        .collect()
+}
+
+#[tauri::command]
+pub fn get_settings(state: State<'_, Arc<AppState>>) -> Settings {
+    state.settings()
+}
+
+#[tauri::command]
+pub fn update_settings(state: State<'_, Arc<AppState>>, settings: Settings) -> CmdResult<Settings> {
+    state.update_settings(settings.clone()).map_err(to_string_err)?;
+    Ok(settings)
+}
+
+#[tauri::command]
+pub fn list_history(
+    state: State<'_, Arc<AppState>>,
+    filter: Option<HistoryFilter>,
+) -> CmdResult<Vec<RunRecord>> {
+    state
+        .database
+        .list_runs(&filter.unwrap_or_default())
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
+pub fn delete_history_entry(state: State<'_, Arc<AppState>>, id: String) -> CmdResult<bool> {
+    state.database.delete_run(&id).map_err(to_string_err)
+}
+
+#[tauri::command]
+pub fn clear_history(state: State<'_, Arc<AppState>>) -> CmdResult<()> {
+    state.database.clear_history().map_err(to_string_err)
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ExportPayload {
+    pub format: String,
+    pub results: Vec<BenchmarkResult>,
+}
+
+#[tauri::command]
+pub fn export_benchmark(payload: ExportPayload) -> CmdResult<String> {
+    match payload.format.as_str() {
+        "csv" => Ok(benchmark::export_csv(&payload.results)),
+        "json" => benchmark::export_json(&payload.results).map_err(to_string_err),
+        "html" => Ok(benchmark::export_html(&payload.results)),
+        other => Err(format!("nieznany format eksportu: {other}")),
+    }
+}
+
+#[tauri::command]
+pub fn detect_language(path: String) -> Option<String> {
+    runners::Language::from_path(std::path::Path::new(&path)).map(|l| l.id().to_string())
+}

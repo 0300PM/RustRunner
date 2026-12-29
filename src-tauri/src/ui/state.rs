@@ -3,19 +3,26 @@ use std::sync::Arc;
 
 use crate::config::{config_path, Settings};
 use crate::core::{AppError, AppResult};
+use crate::database::{database_path, Database};
+use crate::process::ProcessRegistry;
 
 pub struct AppState {
     pub settings: std::sync::Mutex<Settings>,
     pub settings_path: PathBuf,
+    pub database: Database,
+    pub registry: Arc<ProcessRegistry>,
 }
 
 impl AppState {
     pub fn new(_handle: &tauri::AppHandle) -> AppResult<Arc<Self>> {
         let path = config_path();
         let settings = Settings::load(&path);
+        let database = Database::open(&database_path())?;
         Ok(Arc::new(Self {
             settings: std::sync::Mutex::new(settings),
             settings_path: path,
+            database,
+            registry: ProcessRegistry::new(),
         }))
     }
 

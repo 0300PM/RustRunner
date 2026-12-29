@@ -29,7 +29,20 @@ pub fn run() {
             app.manage(state);
             Ok(())
         })
-        .invoke_handler(tauri::generate_handler![])
+        .invoke_handler(tauri::generate_handler![
+            ui::commands::run_code,
+            ui::commands::build_code,
+            ui::commands::cancel_run,
+            ui::commands::run_benchmark,
+            ui::commands::list_toolchains,
+            ui::commands::get_settings,
+            ui::commands::update_settings,
+            ui::commands::list_history,
+            ui::commands::delete_history_entry,
+            ui::commands::clear_history,
+            ui::commands::export_benchmark,
+            ui::commands::detect_language
+        ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
 }
