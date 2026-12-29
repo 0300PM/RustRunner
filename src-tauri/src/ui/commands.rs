@@ -131,6 +131,38 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub async fn run_pipeline(
+    root: String,
+    pipeline: crate::automation::Pipeline,
+    timeout_ms: Option<u64>,
+) -> CmdResult<crate::automation::PipelineOutcome> {
+    crate::automation::run_pipeline(
+        &pipeline,
+        std::path::Path::new(&root),
+        timeout_ms.unwrap_or(120_000),
+    )
+    .await
+    .map_err(to_string_err)
+}
+
+#[tauri::command]
+pub fn load_pipeline(root: String) -> CmdResult<Option<crate::automation::Pipeline>> {
+    crate::automation::load_pipeline(std::path::Path::new(&root)).map_err(to_string_err)
+}
+
+#[tauri::command]
+pub fn save_pipeline(root: String, pipeline: crate::automation::Pipeline) -> CmdResult<String> {
+    crate::automation::save_pipeline(std::path::Path::new(&root), &pipeline)
+        .map(|p| p.to_string_lossy().to_string())
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
+pub fn watch_snapshot(root: String) -> CmdResult<crate::automation::WatchState> {
+    crate::automation::snapshot(std::path::Path::new(&root)).map_err(to_string_err)
+}
+
+#[tauri::command]
 pub fn search_in_project(
     root: String,
     query: crate::core::search::SearchQuery,
