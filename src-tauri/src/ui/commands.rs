@@ -131,6 +131,100 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub async fn run_perflab(
+    state: State<'_, Arc<AppState>>,
+    language: String,
+    code: String,
+    variants: Vec<crate::perflab::VariantConfig>,
+    repetitions: u32,
+    timeout_ms: u64,
+) -> CmdResult<crate::perflab::VariantComparison> {
+    let lang = runners::Language::from_id(&language).map_err(to_string_err)?;
+    let compiler_paths = state.settings().compiler_paths;
+    let artifacts = executor::prepare(lang, &code, None, &compiler_paths).map_err(to_string_err)?;
+    let mut results = Vec::new();
+
+    for variant in &variants {
+        let output_bin = artifacts.temp_dir.path().join("variant_bin");
+        let source = artifacts.source_path.to_string_lossy().to_string();
+        let command = crate::perflab::build_command(
+            variant,
+            &source,
+            &output_bin.to_string_lossy(),
+        );
+        let compile = crate::process::compile(
+            &command[0],
+            &command[1..],
+            artifacts.temp_dir.path(),
+            timeout_ms,
+        )
+        .await;
+        match compile {
+            Ok(compile_out) if compile_out.exit_code == Some(0) => {
+                let mut samples = Vec::new();
+                let mut peak = 0.0_f64;
+                for _ in 0..repetitions.max(1) {
+                    let run = crate::process::execute(
+                        state.registry.clone(),
+                        crate::process::CommandSpec {
+                            program: &output_bin.to_string_lossy(),
+                            args: &[],
+                            cwd: artifacts.temp_dir.path(),
+                            stdin: None,
+                            timeout_ms,
+                            memory_limit_mb: 0,
+                            sandbox: false,
+                            security_profile: None,
+                        },
+                    )
+                    .await;
+                    match run {
+                        Ok((out, _)) => {
+                            samples.push(out.duration_ms);
+                            peak = peak.max(out.peak_memory_mb);
+                        }
+                        Err(_) => break,
+                    }
+                }
+                let stats = crate::benchmark::compute_stats(&samples, 0);
+                results.push(crate::perflab::VariantResult {
+                    label: variant.label.clone(),
+                    compile_time_ms: compile_out.duration_ms,
+                    median_ms: stats.median_ms,
+                    min_ms: stats.min_ms,
+                    max_ms: stats.max_ms,
+                    peak_memory_mb: peak,
+                    success: !samples.is_empty(),
+                    error: None,
+                });
+            }
+            Ok(compile_out) => results.push(crate::perflab::VariantResult {
+                label: variant.label.clone(),
+                compile_time_ms: compile_out.duration_ms,
+                median_ms: 0.0,
+                min_ms: 0.0,
+                max_ms: 0.0,
+                peak_memory_mb: 0.0,
+                success: false,
+                error: Some(compile_out.stderr),
+            }),
+            Err(err) => results.push(crate::perflab::VariantResult {
+                label: variant.label.clone(),
+                compile_time_ms: 0.0,
+                median_ms: 0.0,
+                min_ms: 0.0,
+                max_ms: 0.0,
+                peak_memory_mb: 0.0,
+                success: false,
+                error: Some(err.to_string()),
+            }),
+        }
+    }
+
+    Ok(crate::perflab::compare(results))
+}
+
+#[tauri::command]
 pub async fn run_pipeline(
     root: String,
     pipeline: crate::automation::Pipeline,

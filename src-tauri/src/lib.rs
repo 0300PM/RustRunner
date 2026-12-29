@@ -44,6 +44,7 @@ pub fn run() {
             ui::commands::run_tests,
             ui::commands::analyze_code,
             ui::commands::list_snippets,
+            ui::commands::run_perflab,
             ui::commands::run_pipeline,
             ui::commands::load_pipeline,
             ui::commands::save_pipeline,
