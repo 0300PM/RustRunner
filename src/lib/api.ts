@@ -10,7 +10,12 @@ export type LanguageId =
   | "java"
   | "go"
   | "csharp"
-  | "kotlin";
+  | "kotlin"
+  | "php"
+  | "ruby"
+  | "lua"
+  | "bash"
+  | "powershell";
 
 export interface CompileOutput {
   success: boolean;

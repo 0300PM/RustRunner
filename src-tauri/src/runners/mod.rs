@@ -6,6 +6,7 @@ use crate::core::{AppError, AppResult};
 
 pub mod provider;
 
+pub mod bash;
 pub mod c;
 pub mod cpp;
 pub mod csharp;
@@ -13,7 +14,11 @@ pub mod go;
 pub mod java;
 pub mod javascript;
 pub mod kotlin;
+pub mod lua;
+pub mod php;
+pub mod powershell;
 pub mod python;
+pub mod ruby;
 pub mod rust;
 pub mod typescript;
 
@@ -30,6 +35,11 @@ pub enum Language {
     Go,
     Csharp,
     Kotlin,
+    Php,
+    Ruby,
+    Lua,
+    Bash,
+    Powershell,
 }
 
 impl Language {
@@ -45,6 +55,11 @@ impl Language {
             Language::Go,
             Language::Csharp,
             Language::Kotlin,
+            Language::Php,
+            Language::Ruby,
+            Language::Lua,
+            Language::Bash,
+            Language::Powershell,
         ]
     }
 
@@ -60,6 +75,11 @@ impl Language {
             Language::Go => "go",
             Language::Csharp => "csharp",
             Language::Kotlin => "kotlin",
+            Language::Php => "php",
+            Language::Ruby => "ruby",
+            Language::Lua => "lua",
+            Language::Bash => "bash",
+            Language::Powershell => "powershell",
         }
     }
 
@@ -75,6 +95,11 @@ impl Language {
             Language::Go => "Go",
             Language::Csharp => "C#",
             Language::Kotlin => "Kotlin",
+            Language::Php => "PHP",
+            Language::Ruby => "Ruby",
+            Language::Lua => "Lua",
+            Language::Bash => "Bash",
+            Language::Powershell => "PowerShell",
         }
     }
 
@@ -90,6 +115,11 @@ impl Language {
             Language::Go => "go",
             Language::Csharp => "cs",
             Language::Kotlin => "kt",
+            Language::Php => "php",
+            Language::Ruby => "rb",
+            Language::Lua => "lua",
+            Language::Bash => "sh",
+            Language::Powershell => "ps1",
         }
     }
 
@@ -107,6 +137,10 @@ impl Language {
             "cs" | "c#" => Ok(Language::Csharp),
             "py" => Ok(Language::Python),
             "rs" => Ok(Language::Rust),
+            "rb" => Ok(Language::Ruby),
+            "sh" | "bash" => Ok(Language::Bash),
+            "ps1" | "pwsh" => Ok(Language::Powershell),
+            "lua" => Ok(Language::Lua),
             _ => Err(AppError::UnknownLanguage(id.to_string())),
         }
     }
@@ -124,6 +158,11 @@ impl Language {
             "go" => Some(Language::Go),
             "cs" => Some(Language::Csharp),
             "kt" | "kts" => Some(Language::Kotlin),
+            "php" => Some(Language::Php),
+            "rb" => Some(Language::Ruby),
+            "lua" => Some(Language::Lua),
+            "sh" | "bash" => Some(Language::Bash),
+            "ps1" => Some(Language::Powershell),
             _ => None,
         }
     }
@@ -172,6 +211,11 @@ pub fn runner_for(language: Language) -> Box<dyn LanguageRunner> {
         Language::Go => Box::new(go::GoRunner),
         Language::Csharp => Box::new(csharp::CSharpRunner),
         Language::Kotlin => Box::new(kotlin::KotlinRunner),
+        Language::Php => Box::new(php::PhpRunner),
+        Language::Ruby => Box::new(ruby::RubyRunner),
+        Language::Lua => Box::new(lua::LuaRunner),
+        Language::Bash => Box::new(bash::BashRunner),
+        Language::Powershell => Box::new(powershell::PowerShellRunner),
     }
 }
 
@@ -219,6 +263,11 @@ pub fn candidate_tools(language: Language) -> Vec<&'static str> {
         Language::Go => vec!["go"],
         Language::Csharp => vec!["dotnet"],
         Language::Kotlin => vec!["kotlinc", "kotlin"],
+        Language::Php => vec!["php"],
+        Language::Ruby => vec!["ruby"],
+        Language::Lua => vec!["lua", "lua5.4", "luajit"],
+        Language::Bash => vec!["bash"],
+        Language::Powershell => vec!["pwsh", "powershell"],
     }
 }
 

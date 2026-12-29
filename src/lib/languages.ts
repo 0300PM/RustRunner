@@ -79,6 +79,41 @@ export const LANGUAGES: LanguageInfo[] = [
     monaco: "kotlin",
     template: `fun main() {\n    println("Hello, RustRunner!")\n}\n`,
   },
+  {
+    id: "php",
+    name: "PHP",
+    extension: "php",
+    monaco: "php",
+    template: `<?php\necho "Hello, RustRunner!\\n";\n`,
+  },
+  {
+    id: "ruby",
+    name: "Ruby",
+    extension: "rb",
+    monaco: "ruby",
+    template: `puts "Hello, RustRunner!"\n`,
+  },
+  {
+    id: "lua",
+    name: "Lua",
+    extension: "lua",
+    monaco: "lua",
+    template: `print("Hello, RustRunner!")\n`,
+  },
+  {
+    id: "bash",
+    name: "Bash",
+    extension: "sh",
+    monaco: "shell",
+    template: `#!/usr/bin/env bash\necho "Hello, RustRunner!"\n`,
+  },
+  {
+    id: "powershell",
+    name: "PowerShell",
+    extension: "ps1",
+    monaco: "powershell",
+    template: `Write-Output "Hello, RustRunner!"\n`,
+  },
 ];
 
 export function languageInfo(id: LanguageId): LanguageInfo {
