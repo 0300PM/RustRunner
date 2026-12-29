@@ -5,6 +5,7 @@ pub mod benchmark;
 pub mod database;
 pub mod monitor;
 pub mod plugins;
+pub mod project;
 pub mod process;
 pub mod runners;
 pub mod security;
