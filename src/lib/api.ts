@@ -290,6 +290,35 @@ export interface RegressionReport {
   improvements: number;
 }
 
+export interface Breakpoint {
+  line: number;
+  verified: boolean;
+}
+
+export interface StackFrame {
+  id: number;
+  name: string;
+  line: number;
+  column: number;
+  source: string | null;
+}
+
+export interface Variable {
+  name: string;
+  value: string;
+  kind: string;
+}
+
+export interface DebugSnapshot {
+  stopped: boolean;
+  reason: string;
+  frames: StackFrame[];
+  variables: Variable[];
+  output: string[];
+  breakpoints: Breakpoint[];
+  finished: boolean;
+}
+
 export interface VariantConfig {
   label: string;
   compiler: string;
@@ -397,6 +426,12 @@ export const api = {
   listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
   listSnippets: (language: LanguageId) => invoke<Snippet[]>("list_snippets", { language }),
   analyzeProject: (root: string) => invoke<ProjectProfile>("analyze_project", { root }),
+  debugStart: (code: string, breakpoints: number[], fileName?: string | null) =>
+    invoke<DebugSnapshot>("debug_start", { code, breakpoints, fileName }),
+  debugStep: (kind: "over" | "into" | "out") =>
+    invoke<DebugSnapshot>("debug_step", { kind }),
+  debugContinue: () => invoke<DebugSnapshot>("debug_continue"),
+  debugStop: () => invoke<void>("debug_stop"),
   createConfigBackup: () => invoke<string>("create_config_backup"),
   listConfigBackups: () => invoke<string[]>("list_config_backups"),
   restoreConfigBackup: (path: string) => invoke<Settings>("restore_config_backup", { path }),

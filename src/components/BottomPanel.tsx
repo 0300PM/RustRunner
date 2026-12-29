@@ -4,6 +4,7 @@ import { TestLabPanel } from "./TestLabPanel";
 import { CodeQualityPanel } from "./CodeQualityPanel";
 import { RegressionPanel } from "./RegressionPanel";
 import { PerfLabPanel } from "./PerfLabPanel";
+import { DebugPanel } from "./DebugPanel";
 import type {
   AnalysisReport,
   BenchmarkResult,
@@ -36,7 +37,7 @@ interface Props {
   analysis: AnalysisReport | null;
   analysisRunning: boolean;
   onRunAnalysis: () => void;
-  activeTab: { language: LanguageId; code: string } | null;
+  activeTab: { language: LanguageId; code: string; title: string } | null;
   onStatus: (text: string) => void;
 }
 
@@ -50,7 +51,8 @@ type BottomTab =
   | "tests"
   | "quality"
   | "regression"
-  | "perflab";
+  | "perflab"
+  | "debug";
 
 export function BottomPanel({
   result,
@@ -113,6 +115,7 @@ export function BottomPanel({
         <BottomTabButton id="quality" label="Code Quality" current={tab} onClick={setTab} />
         <BottomTabButton id="regression" label="Regresje" current={tab} onClick={setTab} />
         <BottomTabButton id="perflab" label="Perf Lab" current={tab} onClick={setTab} />
+        <BottomTabButton id="debug" label="Debugger" current={tab} onClick={setTab} />
       </div>
       <div className="bottom-body">
         {tab === "console" && (
@@ -220,6 +223,14 @@ export function BottomPanel({
           />
         )}
         {tab === "regression" && <RegressionPanel />}
+        {tab === "debug" && activeTab && (
+          <DebugPanel
+            language={activeTab.language}
+            code={activeTab.code}
+            fileName={activeTab.title}
+            onError={onStatus}
+          />
+        )}
         {tab === "perflab" && activeTab && (
           <PerfLabPanel
             language={activeTab.language}

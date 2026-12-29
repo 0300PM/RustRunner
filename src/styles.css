@@ -1171,3 +1171,43 @@ body {
 .perflab-summary {
   font-weight: 600;
 }
+
+.debug {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 12px;
+}
+
+.debug-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.debug-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.debug-status {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.debug-section h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.debug-frame {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  padding: 3px 0;
+}
