@@ -102,7 +102,7 @@ async fn cancel_stops_running_process() {
         let paths = paths.clone();
         async move { executor::run(registry, request, &paths).await }
     });
-    tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+    tokio::time::sleep(std::time::Duration::from_millis(1500)).await;
     cancel_handle.cancel_all();
     let result = handle.await.expect("join").expect("run");
     let output = result.output.expect("output");
