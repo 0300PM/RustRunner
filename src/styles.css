@@ -1153,3 +1153,21 @@ body {
   flex-direction: column;
   gap: 6px;
 }
+
+.perflab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.perflab-row {
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.perflab-summary {
+  font-weight: 600;
+}

@@ -690,6 +690,8 @@ export default function App() {
               analysis={analysis}
               analysisRunning={analysisRunning}
               onRunAnalysis={handleRunAnalysis}
+              activeTab={activeTab ? { language: activeTab.language, code: activeTab.code } : null}
+              onStatus={(text) => setStatusMessage(text)}
             />
           </div>
         </main>

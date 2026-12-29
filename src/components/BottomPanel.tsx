@@ -3,7 +3,15 @@ import { formatMs, formatMb, formatPercent } from "../lib/format";
 import { TestLabPanel } from "./TestLabPanel";
 import { CodeQualityPanel } from "./CodeQualityPanel";
 import { RegressionPanel } from "./RegressionPanel";
-import type { AnalysisReport, BenchmarkResult, ExecutionResult, TestCase, TestSuiteResult } from "../lib/api";
+import { PerfLabPanel } from "./PerfLabPanel";
+import type {
+  AnalysisReport,
+  BenchmarkResult,
+  ExecutionResult,
+  LanguageId,
+  TestCase,
+  TestSuiteResult,
+} from "../lib/api";
 
 interface Props {
   result: ExecutionResult | null;
@@ -28,6 +36,8 @@ interface Props {
   analysis: AnalysisReport | null;
   analysisRunning: boolean;
   onRunAnalysis: () => void;
+  activeTab: { language: LanguageId; code: string } | null;
+  onStatus: (text: string) => void;
 }
 
 type BottomTab =
@@ -39,7 +49,8 @@ type BottomTab =
   | "io"
   | "tests"
   | "quality"
-  | "regression";
+  | "regression"
+  | "perflab";
 
 export function BottomPanel({
   result,
@@ -64,6 +75,8 @@ export function BottomPanel({
   analysis,
   analysisRunning,
   onRunAnalysis,
+  activeTab,
+  onStatus,
 }: Props) {
   const [tab, setTab] = useState<BottomTab>("console");
   const output = result?.output ?? null;
@@ -99,6 +112,7 @@ export function BottomPanel({
         <BottomTabButton id="tests" label="Test Lab" current={tab} onClick={setTab} />
         <BottomTabButton id="quality" label="Code Quality" current={tab} onClick={setTab} />
         <BottomTabButton id="regression" label="Regresje" current={tab} onClick={setTab} />
+        <BottomTabButton id="perflab" label="Perf Lab" current={tab} onClick={setTab} />
       </div>
       <div className="bottom-body">
         {tab === "console" && (
@@ -206,6 +220,13 @@ export function BottomPanel({
           />
         )}
         {tab === "regression" && <RegressionPanel />}
+        {tab === "perflab" && activeTab && (
+          <PerfLabPanel
+            language={activeTab.language}
+            code={activeTab.code}
+            onOutput={onStatus}
+          />
+        )}
         {tab === "quality" && (
           <CodeQualityPanel report={analysis} running={analysisRunning} onRun={onRunAnalysis} />
         )}

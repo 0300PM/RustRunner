@@ -290,6 +290,30 @@ export interface RegressionReport {
   improvements: number;
 }
 
+export interface VariantConfig {
+  label: string;
+  compiler: string;
+  flags: string[];
+}
+
+export interface VariantResult {
+  label: string;
+  compile_time_ms: number;
+  median_ms: number;
+  min_ms: number;
+  max_ms: number;
+  peak_memory_mb: number;
+  success: boolean;
+  error: string | null;
+}
+
+export interface VariantComparison {
+  baseline: string;
+  variants: VariantResult[];
+  fastest: string | null;
+  summary: string;
+}
+
 export interface PipelineStep {
   name: string;
   program: string;
@@ -373,6 +397,13 @@ export const api = {
   listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
   listSnippets: (language: LanguageId) => invoke<Snippet[]>("list_snippets", { language }),
   analyzeProject: (root: string) => invoke<ProjectProfile>("analyze_project", { root }),
+  runPerflab: (
+    language: LanguageId,
+    code: string,
+    variants: VariantConfig[],
+    repetitions: number,
+    timeoutMs: number,
+  ) => invoke<VariantComparison>("run_perflab", { language, code, variants, repetitions, timeoutMs }),
   runPipeline: (root: string, pipeline: Pipeline, timeoutMs?: number) =>
     invoke<PipelineOutcome>("run_pipeline", { root, pipeline, timeoutMs }),
   loadPipeline: (root: string) => invoke<Pipeline | null>("load_pipeline", { root }),
