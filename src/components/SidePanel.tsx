@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatDate, formatMs } from "../lib/format";
+import { ProjectPanel } from "./ProjectPanel";
 import type { RunRecord, Snippet } from "../lib/api";
 
 export interface FileNode {
@@ -20,6 +21,8 @@ interface Props {
   onRefreshFiles: () => void;
   snippets: Snippet[];
   onInsertSnippet: (code: string) => void;
+  projectDir: string | null;
+  onProjectOutput: (text: string) => void;
 }
 
 export function SidePanel({
@@ -33,8 +36,10 @@ export function SidePanel({
   onRefreshFiles,
   snippets,
   onInsertSnippet,
+  projectDir,
+  onProjectOutput,
 }: Props) {
-  const [tab, setTab] = useState<"files" | "history" | "snippets">("files");
+  const [tab, setTab] = useState<"files" | "history" | "snippets" | "project">("files");
   const [filter, setFilter] = useState("");
 
   const filteredHistory = history.filter(
@@ -65,6 +70,12 @@ export function SidePanel({
         >
           Snippety
         </button>
+        <button
+          className={tab === "project" ? "active" : ""}
+          onClick={() => setTab("project")}
+        >
+          Projekt
+        </button>
       </div>
 
       {tab === "files" ? (
@@ -79,6 +90,10 @@ export function SidePanel({
           {files.length === 0 && (
             <p className="muted">Brak plików. Utwórz nowy projekt lub otwórz plik.</p>
           )}
+        </div>
+      ) : tab === "project" ? (
+        <div className="side-content">
+          <ProjectPanel projectDir={projectDir} onOutput={onProjectOutput} />
         </div>
       ) : tab === "snippets" ? (
         <div className="side-content">

@@ -248,6 +248,24 @@ export interface Snippet {
   code: string;
 }
 
+export interface BuildSystemInfo {
+  id: string;
+  name: string;
+  marker: string;
+  build_command: string[];
+  run_command: string[];
+}
+
+export interface ProjectProfile {
+  name: string;
+  root: string;
+  build_system: BuildSystemInfo | null;
+  languages: string[];
+  custom_build: string[] | null;
+  custom_run: string[] | null;
+  sources: string[];
+}
+
 export interface RunRecord {
   id: string;
   created_at: string;
@@ -279,6 +297,11 @@ export const api = {
   analyzeCode: (request: AnalyzeRequest) => invoke<AnalysisReport>("analyze_code", { request }),
   listPlugins: () => invoke<PluginInfo[]>("list_plugins"),
   listSnippets: (language: LanguageId) => invoke<Snippet[]>("list_snippets", { language }),
+  analyzeProject: (root: string) => invoke<ProjectProfile>("analyze_project", { root }),
+  saveProjectProfile: (root: string, profile: ProjectProfile) =>
+    invoke<string>("save_project_profile", { root, profile }),
+  runProjectCommand: (root: string, command: string[], timeoutMs?: number) =>
+    invoke<ProcessOutput>("run_project_command", { root, command, timeoutMs }),
   installPlugin: (fileName: string, content: string) =>
     invoke<PluginInfo>("install_plugin", { fileName, content }),
   listToolchains: () => invoke<ToolchainStatus[]>("list_toolchains"),

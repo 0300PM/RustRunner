@@ -538,6 +538,8 @@ export default function App() {
             onRefreshFiles={() => projectDir && refreshFiles(projectDir)}
             snippets={snippets}
             onInsertSnippet={handleInsertSnippet}
+            projectDir={projectDir}
+            onProjectOutput={(text) => setStatusMessage(text)}
           />
         </div>
         <div
