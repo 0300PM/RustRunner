@@ -43,8 +43,13 @@ pub fn apply_profile(
         command.env("RUSTRUNNER_SANDBOX", profile.id());
     }
     let mut result = platform::apply(command, memory);
-    if limits.network == crate::security::profile::NetworkPolicy::Blocked {
-        result.note = format!("{}; sieć: zablokowana politycznie (brak wymuszenia na poziomie OS)", result.note);
+    if limits.network == crate::security::profile::NetworkPolicy::Blocked
+        && !result.note.contains("sieć")
+    {
+        result.note = format!(
+            "{}; sieć: zablokowana politycznie (brak wymuszenia na poziomie OS)",
+            result.note
+        );
     }
     if !result.applied {
         result.note = format!("{} {}", profile.warning(), result.note);
