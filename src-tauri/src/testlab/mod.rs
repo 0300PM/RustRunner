@@ -2,6 +2,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::core::error::{AppError, AppResult};
 
+pub mod runner;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TestCase {
     pub name: String,
