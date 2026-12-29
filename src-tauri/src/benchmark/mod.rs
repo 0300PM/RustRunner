@@ -7,6 +7,10 @@ use crate::core::executor;
 use crate::process::ProcessRegistry;
 use crate::runners::Language;
 
+pub mod anomaly;
+
+pub use anomaly::{Anomaly, detect as detect_anomalies};
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct BenchmarkRequest {
     pub language: String,
@@ -53,6 +57,7 @@ pub struct BenchmarkStats {
     pub peak_memory_mb: f64,
     pub avg_cpu_percent: f64,
     pub exit_code: Option<i32>,
+    pub anomalies: Vec<Anomaly>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -97,6 +102,7 @@ pub fn compute_stats(samples: &[f64], failures: u32) -> BenchmarkStats {
         peak_memory_mb: 0.0,
         avg_cpu_percent: 0.0,
         exit_code: None,
+        anomalies: Vec::new(),
     }
 }
 
@@ -178,6 +184,7 @@ pub async fn run_benchmark(
     }
 
     let mut stats = compute_stats(&samples, failures);
+    stats.anomalies = anomaly::detect(&samples);
     stats.compile_time_ms = compile_time_ms;
     stats.peak_memory_mb = peak_memory;
     stats.avg_cpu_percent = cpu_total / repetitions as f64;
