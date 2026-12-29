@@ -60,6 +60,7 @@ export default function App() {
   const [analysis, setAnalysis] = useState<AnalysisReport | null>(null);
   const [snippets, setSnippets] = useState<Snippet[]>([]);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  const [breakpoints, setBreakpoints] = useState<number[]>([]);
   const [analysisRunning, setAnalysisRunning] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [projectDir, setProjectDir] = useState<string | null>(null);
@@ -130,6 +131,12 @@ export default function App() {
     setTabs((prev) => [...prev, tab]);
     setActiveId(tab.id);
   }, [activeTab]);
+
+  const handleToggleBreakpoint = useCallback((line: number) => {
+    setBreakpoints((prev) =>
+      prev.includes(line) ? prev.filter((l) => l !== line) : [...prev, line].sort((a, b) => a - b),
+    );
+  }, []);
 
   const handleCloseTab = useCallback(
     (id: string) => {
@@ -654,6 +661,8 @@ export default function App() {
             onClose={handleCloseTab}
             onChange={handleCodeChange}
             onNew={handleNewTab}
+            breakpoints={breakpoints}
+            onToggleBreakpoint={handleToggleBreakpoint}
           />
           <div
             className="resizer horizontal"
@@ -696,6 +705,7 @@ export default function App() {
                   : null
               }
               onStatus={(text) => setStatusMessage(text)}
+              breakpoints={breakpoints}
             />
           </div>
         </main>

@@ -38,6 +38,7 @@ interface Props {
   analysisRunning: boolean;
   onRunAnalysis: () => void;
   activeTab: { language: LanguageId; code: string; title: string } | null;
+  breakpoints: number[];
   onStatus: (text: string) => void;
 }
 
@@ -79,6 +80,7 @@ export function BottomPanel({
   onRunAnalysis,
   activeTab,
   onStatus,
+  breakpoints,
 }: Props) {
   const [tab, setTab] = useState<BottomTab>("console");
   const output = result?.output ?? null;
@@ -228,6 +230,7 @@ export function BottomPanel({
             language={activeTab.language}
             code={activeTab.code}
             fileName={activeTab.title}
+            breakpoints={breakpoints}
             onError={onStatus}
           />
         )}

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { api } from "../lib/api";
 import type { DebugSnapshot, LanguageId } from "../lib/api";
 
@@ -6,10 +6,11 @@ interface Props {
   language: LanguageId;
   code: string;
   fileName: string;
+  breakpoints: number[];
   onError: (text: string) => void;
 }
 
-export function DebugPanel({ language, code, fileName, onError }: Props) {
+export function DebugPanel({ language, code, fileName, breakpoints, onError }: Props) {
   const [lines, setLines] = useState("");
   const [snapshot, setSnapshot] = useState<DebugSnapshot | null>(null);
   const [busy, setBusy] = useState(false);
@@ -28,13 +29,23 @@ export function DebugPanel({ language, code, fileName, onError }: Props) {
     [onError],
   );
 
+  const manualLines = useMemo(
+    () =>
+      lines
+        .split(",")
+        .map((v) => Number(v.trim()))
+        .filter((n) => Number.isFinite(n) && n > 0),
+    [lines],
+  );
+
+  const activeBreakpoints = useMemo(() => {
+    const merged = new Set<number>([...breakpoints, ...manualLines]);
+    return [...merged].sort((a, b) => a - b);
+  }, [breakpoints, manualLines]);
+
   const start = useCallback(() => {
-    const breakpoints = lines
-      .split(",")
-      .map((v) => Number(v.trim()))
-      .filter((n) => Number.isFinite(n) && n > 0);
-    void run(() => api.debugStart(code, breakpoints, fileName));
-  }, [lines, code, fileName, run]);
+    void run(() => api.debugStart(code, activeBreakpoints, fileName));
+  }, [activeBreakpoints, code, fileName, run]);
 
   const stop = useCallback(async () => {
     try {
@@ -58,7 +69,7 @@ export function DebugPanel({ language, code, fileName, onError }: Props) {
     <div className="debug">
       <div className="debug-row">
         <label className="project-custom">
-          Breakpointy (numery linii, po przecinku)
+          Dodatkowe breakpointy (numery linii, po przecinku)
           <input
             className="input"
             placeholder="np. 3, 7"
@@ -66,6 +77,9 @@ export function DebugPanel({ language, code, fileName, onError }: Props) {
             onChange={(e) => setLines(e.target.value)}
           />
         </label>
+        <span className="muted">
+          Z gutteru edytora: {breakpoints.length === 0 ? "brak" : breakpoints.join(", ")}
+        </span>
         <button className="btn run" disabled={busy} onClick={start}>
           {busy ? "Debuguję..." : "Start debugowania"}
         </button>

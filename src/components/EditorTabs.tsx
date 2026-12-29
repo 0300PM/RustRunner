@@ -22,6 +22,8 @@ interface Props {
   onClose: (id: string) => void;
   onChange: (id: string, code: string) => void;
   onNew: () => void;
+  breakpoints: number[];
+  onToggleBreakpoint: (line: number) => void;
 }
 
 export function EditorTabs({
@@ -34,10 +36,19 @@ export function EditorTabs({
   onClose,
   onChange,
   onNew,
+  breakpoints,
+  onToggleBreakpoint,
 }: Props) {
   const active = tabs.find((t) => t.id === activeId) ?? tabs[0];
   const [showHints, setShowHints] = useState(true);
   const editorRef = useRef<unknown>(null);
+  const breakpointHandler = useRef(onToggleBreakpoint);
+  breakpointHandler.current = onToggleBreakpoint;
+  const breakpointRenderer = useRef<((lines: number[]) => void) | null>(null);
+
+  useEffect(() => {
+    breakpointRenderer.current?.(breakpoints);
+  }, [breakpoints]);
 
   useEffect(() => {
     if (editorRef.current && typeof (editorRef.current as { updateOptions: Function }).updateOptions === "function") {
@@ -106,6 +117,19 @@ export function EditorTabs({
           {showHints ? "Ukryj podpowiedzi" : "Pokaż podpowiedzi"}
         </button>
       </div>
+      {breakpoints.length > 0 && (
+        <div className="breakpoint-bar">
+          Breakpointy:{" "}
+          {breakpoints
+            .slice()
+            .sort((a, b) => a - b)
+            .map((line) => (
+              <span key={line} className="breakpoint-chip">
+                linia {line}
+              </span>
+            ))}
+        </div>
+      )}
       <div className="editor-host">
         <Editor
           height="100%"
@@ -113,14 +137,36 @@ export function EditorTabs({
           theme={theme === "light" ? "vs" : "vs-dark"}
           value={active.code}
           onChange={(value) => onChange(active.id, value ?? "")}
-          onMount={(editor) => {
+          onMount={(editor, monaco) => {
             editorRef.current = editor;
             editor.updateOptions({ fontSize, fontFamily });
+            const glyphs = editor.createDecorationsCollection([]);
+            const renderGlyphs = (lines: number[]) => {
+              glyphs.set(
+                lines.map((line) => ({
+                  range: new monaco.Range(line, 1, line, 1),
+                  options: {
+                    isWholeLine: false,
+                    glyphMarginClassName: "breakpoint-glyph",
+                    stickiness: monaco.editor.TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
+                  },
+                })),
+              );
+            };
+            breakpointRenderer.current = renderGlyphs;
+            renderGlyphs(breakpoints);
+            editor.onMouseDown((event) => {
+              const target = event.target as { type?: number; position?: { lineNumber?: number } };
+              if (target.type === monaco.editor.MouseTargetType.GUTTER_GLYPH_MARGIN && target.position?.lineNumber) {
+                breakpointHandler.current(target.position.lineNumber);
+              }
+            });
           }}
           options={{
             fontSize,
             fontFamily,
             minimap: { enabled: false },
+            glyphMargin: true,
             automaticLayout: true,
             tabSize: 4,
             insertSpaces: true,
