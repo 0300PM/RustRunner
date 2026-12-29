@@ -63,6 +63,7 @@ pub fn run() {
             ui::commands::run_pipeline,
             ui::commands::load_pipeline,
             ui::commands::save_pipeline,
+            ui::commands::performance_dashboard,
             ui::commands::load_schedule,
             ui::commands::save_schedule,
             ui::commands::run_due_schedules,

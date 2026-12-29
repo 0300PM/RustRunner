@@ -473,6 +473,21 @@ pub fn watch_snapshot(root: String) -> CmdResult<crate::automation::WatchState> 
 }
 
 #[tauri::command]
+pub fn performance_dashboard(
+    state: State<'_, Arc<AppState>>,
+) -> CmdResult<crate::monitor::dashboard::PerformanceDashboard> {
+    let records = state
+        .database
+        .list_runs(&crate::database::HistoryFilter {
+            language: None,
+            file_name: None,
+            limit: Some(500),
+        })
+        .map_err(to_string_err)?;
+    Ok(crate::monitor::dashboard::build(&records))
+}
+
+#[tauri::command]
 pub fn load_schedule(root: String) -> crate::automation::schedule::Schedule {
     crate::automation::schedule::load(std::path::Path::new(&root))
 }
