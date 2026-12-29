@@ -41,7 +41,7 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 |---|---|---|
 | Go, Java, Kotlin, C# | COMPLETED | |
 | PHP, Ruby, Lua, Bash, PowerShell | COMPLETED | 15 języków łącznie |
-| Swift, Zig | TODO | |
+| Swift, Zig | COMPLETED | `runners/swift.rs`, `runners/zig.rs` |
 | System Language Providers (detect/validate/build/run/terminate/get_version) | COMPLETED | trait `LanguageProvider` + `StaticProvider`, walidacja i wersje |
 
 ## FAZA 4 — System projektów i workspace
@@ -49,10 +49,10 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Zadanie | Status | Uwagi |
 |---|---|---|
 | Workspace i eksplorator (rozwijanie katalogów) | COMPLETED | rekurencyjne listowanie z limitem głębokości |
-| Projekty wieloplikowe | TODO | |
-| Profile kompilacji / konfiguracja projektu | TODO | |
-| Wykrywanie systemów budowania (Cargo, CMake, npm, Maven, Gradle, Go) | TODO | |
-| Własne polecenia build/run | TODO | |
+| Projekty wieloplikowe | COMPLETED | `project/mod.rs` — skanowanie źródeł, listy języków |
+| Profile kompilacji / konfiguracja projektu | COMPLETED | `rustrunner.project.json` |
+| Wykrywanie systemów budowania (Cargo, CMake, npm, Maven, Gradle, Go) | COMPLETED | `detect_build_system` |
+| Własne polecenia build/run | COMPLETED | zakładka Projekt w panelu bocznym |
 
 ## FAZA 5 — Advanced Process Monitor
 
@@ -67,7 +67,7 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Zadanie | Status | Uwagi |
 |---|---|---|
 | Limity czasu, RAM, CPU | COMPLETED | |
-| Izolacja systemu plików / sieci / uprawnień | IN_PROGRESS | polityka sieci i środowiska; brak wymuszenia na poziomie OS |
+| Izolacja systemu plików / sieci / uprawnień | BLOCKED | brak wymuszenia na poziomie OS; profil jawnie to raportuje |
 | Profile bezpieczeństwa (Trusted/Restricted/Sandbox/Benchmark) | COMPLETED | `security/profile.rs` + wybór w ustawieniach |
 | Izolacja na Windows (Job Objects) | BLOCKED | wymaga warstwy Win32 |
 | `RLIMIT_AS` na Linuksie | COMPLETED | `security/sandbox.rs` |
@@ -113,21 +113,49 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Dynamiczna rejestracja nowych języków przez plugin | TODO | pluginy deklarują języki, brak wpięcia w `runners` |
 
 ## FAZA 11 — Advanced UI/UX
-Częściowo: layout, przeciągane panele, zakładki, motywy, skróty klawiszowe.
-`TODO`: Command Palette, globalne wyszukiwanie, własne skróty, dashboard wydajności.
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Layout, przeciągane panele, zakładki, motywy | COMPLETED | |
+| Command Palette | COMPLETED | `ui/palette.rs`, Ctrl+P |
+| Globalne wyszukiwanie w projekcie | COMPLETED | `core/search.rs`, zakładka Szukaj |
+| Skróty klawiszowe | COMPLETED | Ctrl+P/Shift+B/Shift+A/Shift+T |
+| Dashboard wydajności | IN_PROGRESS | panel Monitor procesu + wykres benchmarku |
+| Własne skróty (konfigurowalne) | TODO | skróty są stałe w kodzie |
 
 ## FAZA 12 — Raportowanie i eksport
-CSV/JSON/HTML: `COMPLETED`. Porównywanie historycznych benchmarków i wykrywanie regresji: `TODO`.
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Eksport CSV/JSON/HTML | COMPLETED | `benchmark/mod.rs` |
+| Porównywanie historycznych benchmarków | COMPLETED | `reports/mod.rs`, zakładka Regresje |
+| Wykrywanie regresji (próg 10%) | COMPLETED | `compare_runs` |
+| Raport testów HTML | COMPLETED | `testlab::export_report` |
 
 ## FAZA 13 — Automation Engine
-Wszystkie zadania: `TODO` (pipeline, watch mode, harmonogram).
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Pipeline kroków | COMPLETED | `automation/mod.rs`, zakładka Pipeline |
+| Watch mode (wykrywanie zmian) | IN_PROGRESS | `snapshot` + `changed`; brak pętli automatycznej |
+| Harmonogram | TODO | wymaga routin aplikacji |
 
 ## FAZA 14 — Advanced Performance Lab
-Wszystkie zadania: `TODO` (porównywanie kompilatorów, flag, regresje).
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Porównywanie kompilatorów i flag | COMPLETED | `perflab/mod.rs`, zakładka Perf Lab |
+| Regresje wydajności | COMPLETED | `reports/mod.rs` |
 
 ## FAZA 15 — Stabilizacja
-Częściowo: logowanie (`tracing`), testy jednostkowe i integracyjne, wersjonowanie schematu bazy.
-`TODO`: kopie konfiguracji, instalatory, dokumentacja użytkownika.
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Testy jednostkowe i integracyjne | COMPLETED | 80+ testów |
+| Wersjonowanie schematu bazy | COMPLETED | `schema_migrations` |
+| Kopie zapasowe konfiguracji | COMPLETED | `config/backup.rs`, sekcja w ustawieniach |
+| Instalatory | TODO | poza zakresem kodu |
+| Dokumentacja użytkownika | IN_PROGRESS | `ARCHITECTURE.md`, `ROADMAP.md` |
 
 ## Znane problemy
 
