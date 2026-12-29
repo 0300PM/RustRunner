@@ -3,6 +3,8 @@ use std::time::SystemTime;
 
 use serde::{Deserialize, Serialize};
 
+pub mod schedule;
+
 use crate::core::error::{AppError, AppResult};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
