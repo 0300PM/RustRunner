@@ -131,6 +131,17 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub fn list_plugins() -> Vec<crate::plugins::PluginInfo> {
+    crate::plugins::loader::list_plugins(None)
+}
+
+#[tauri::command]
+pub fn install_plugin(file_name: String, content: String) -> CmdResult<crate::plugins::PluginInfo> {
+    crate::plugins::loader::install_manifest(&crate::plugins::plugins_dir(), &file_name, &content)
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
 pub fn sample_process_tree(state: State<'_, Arc<AppState>>) -> Option<crate::monitor::procmon::ProcessTreeSample> {
     let pid = state.registry.active_pid()?;
     let limit = state.settings().default_memory_limit_mb;

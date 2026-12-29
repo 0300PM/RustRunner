@@ -39,6 +39,8 @@ pub fn run() {
             ui::commands::run_benchmark,
             ui::commands::run_tests,
             ui::commands::analyze_code,
+            ui::commands::list_plugins,
+            ui::commands::install_plugin,
             ui::commands::list_security_profiles,
             ui::commands::sample_process_tree,
             ui::commands::list_toolchains,
