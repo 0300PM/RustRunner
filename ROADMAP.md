@@ -28,12 +28,12 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Rozgrzewka programu (warmup) | COMPLETED | `warmup_runs`, `delay_ms` |
 | Mediana, średnia, odchylenie standardowe | COMPLETED | |
 | Peak RAM, CPU | COMPLETED | |
-| Porównywanie implementacji w różnych językach | IN_PROGRESS | tabela + wykres, brak zapisu zestawów |
+| Porównywanie implementacji w różnych językach | COMPLETED | tabela, wykres, zapis zestawów |
 | Wykrywanie anomalii w wynikach | COMPLETED | `benchmark/anomaly.rs` |
 | Wykresy wydajności | COMPLETED | wykres słupkowy w panelu Benchmark |
 | Eksport raportów (CSV/JSON/HTML) | COMPLETED | |
 | Zapisywanie zestawów benchmarków | COMPLETED | tabela `benchmark_sets` |
-| Tryb Advanced Benchmark (konfiguracja) | IN_PROGRESS | powtórzenia, warmup, delay, limity, stdin |
+| Tryb Advanced Benchmark (konfiguracja) | IN_PROGRESS | powtórzenia, warmup, delay, limity, stdin, profil |
 
 ## FAZA 3 — Rozbudowa języków
 
@@ -42,7 +42,7 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Go, Java, Kotlin, C# | COMPLETED | |
 | PHP, Ruby, Lua, Bash, PowerShell | COMPLETED | 15 języków łącznie |
 | Swift, Zig | TODO | |
-| System Language Providers (detect/validate/build/run/terminate/get_version) | IN_PROGRESS | trait `LanguageProvider` + `StaticProvider`; brak dynamicznej rejestracji |
+| System Language Providers (detect/validate/build/run/terminate/get_version) | COMPLETED | trait `LanguageProvider` + `StaticProvider`, walidacja i wersje |
 
 ## FAZA 4 — System projektów i workspace
 
@@ -58,22 +58,29 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 
 | Zadanie | Status | Uwagi |
 |---|---|---|
-| CPU/RAM/peak w czasie rzeczywistym | IN_PROGRESS | próbkowanie jest, brak live-wykresów |
-| Threads, procesy potomne, dysk, I/O | TODO | |
-| Alerty po przekroczeniu limitów | TODO | jest ubicie procesu po limicie RAM |
+| CPU/RAM/peak w czasie rzeczywistym | IN_PROGRESS | panel Monitor procesu odświeżany co 300 ms |
+| Threads, procesy potomne, dysk, I/O | COMPLETED | `monitor/procmon.rs` |
+| Alerty po przekroczeniu limitów | COMPLETED | alerty pamięci i CPU |
 
 ## FAZA 6 — Bezpieczeństwo i Sandbox
 
 | Zadanie | Status | Uwagi |
 |---|---|---|
 | Limity czasu, RAM, CPU | COMPLETED | |
-| Izolacja systemu plików / sieci / uprawnień | TODO | |
-| Profile bezpieczeństwa (Trusted/Restricted/Sandbox/Benchmark) | TODO | |
+| Izolacja systemu plików / sieci / uprawnień | IN_PROGRESS | polityka sieci i środowiska; brak wymuszenia na poziomie OS |
+| Profile bezpieczeństwa (Trusted/Restricted/Sandbox/Benchmark) | COMPLETED | `security/profile.rs` + wybór w ustawieniach |
 | Izolacja na Windows (Job Objects) | BLOCKED | wymaga warstwy Win32 |
 | `RLIMIT_AS` na Linuksie | COMPLETED | `security/sandbox.rs` |
 
 ## FAZA 7 — Test Lab
-Wszystkie zadania: `TODO` (przypadki testowe, expected output, zestawy, raporty).
+
+| Zadanie | Status | Uwagi |
+|---|---|---|
+| Przypadki testowe (input, expected, timeout, memory, args) | COMPLETED | `testlab/mod.rs` |
+| Uruchamianie całego zestawu jednym przyciskiem | COMPLETED | zakładka Test Lab |
+| Porównywanie oczekiwanego i rzeczywistego wyniku | COMPLETED | normalizacja CRLF |
+| Raport testowy HTML | COMPLETED | eksport z zakładki Test Lab |
+| Testy wydajnościowe / obciążeniowe / regresyjne | IN_PROGRESS | benchmark jako test wydajnościowy |
 
 ## FAZA 8 — Debugger
 Wszystkie zadania: `TODO` (breakpoints, step, call stack, variables).
