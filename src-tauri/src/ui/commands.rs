@@ -141,6 +141,18 @@ pub async fn analyze_code(
 }
 
 #[tauri::command]
+pub fn editor_diagnostics(path: String, content: String) -> CmdResult<Vec<crate::core::diagnostics::EditorDiagnostic>> {
+    let query = crate::core::search::SearchQuery {
+        text: "TODO".to_string(),
+        case_sensitive: true,
+        max_results: Some(200),
+        file_extension: None,
+    };
+    crate::core::diagnostics::collect(std::path::Path::new(&path), &content, &query)
+        .map_err(to_string_err)
+}
+
+#[tauri::command]
 pub fn debug_capability(language: String) -> CmdResult<crate::debugger::paths::DebugCapability> {
     let lang = runners::Language::from_id(&language).map_err(to_string_err)?;
     Ok(crate::debugger::paths::capability(lang))
