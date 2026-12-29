@@ -33,7 +33,8 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Wykresy wydajności | COMPLETED | wykres słupkowy w panelu Benchmark |
 | Eksport raportów (CSV/JSON/HTML) | COMPLETED | |
 | Zapisywanie zestawów benchmarków | COMPLETED | tabela `benchmark_sets` |
-| Tryb Advanced Benchmark (konfiguracja) | IN_PROGRESS | powtórzenia, warmup, delay, limity, stdin, profil |
+| Tryb Advanced Benchmark (konfiguracja) | COMPLETED | powtórzenia, warmup, delay, limity, stdin, profil |
+| Trendy wydajności | COMPLETED | `benchmark/trend.rs`, zakładka Trendy |
 
 ## FAZA 3 — Rozbudowa języków
 
@@ -58,7 +59,7 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 
 | Zadanie | Status | Uwagi |
 |---|---|---|
-| CPU/RAM/peak w czasie rzeczywistym | IN_PROGRESS | panel Monitor procesu odświeżany co 300 ms |
+| CPU/RAM/peak w czasie rzeczywistym | COMPLETED | panel Monitor procesu odświeżany co 300 ms |
 | Threads, procesy potomne, dysk, I/O | COMPLETED | `monitor/procmon.rs` |
 | Alerty po przekroczeniu limitów | COMPLETED | alerty pamięci i CPU |
 
@@ -80,7 +81,7 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Uruchamianie całego zestawu jednym przyciskiem | COMPLETED | zakładka Test Lab |
 | Porównywanie oczekiwanego i rzeczywistego wyniku | COMPLETED | normalizacja CRLF |
 | Raport testowy HTML | COMPLETED | eksport z zakładki Test Lab |
-| Testy wydajnościowe / obciążeniowe / regresyjne | IN_PROGRESS | benchmark jako test wydajnościowy |
+| Testy wydajnościowe / obciążeniowe / regresyjne | COMPLETED | `testlab/load.rs` (percentyle), `reports/mod.rs` |
 
 ## FAZA 8 — Debugger
 
@@ -94,7 +95,7 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Podgląd zmiennych | COMPLETED | `scopes` + `variables` |
 | Zakładka Debugger | COMPLETED | `DebugPanel.tsx` |
 | Adaptery DAP dla innych języków | TODO | `debug_capability` jawnie raportuje brak |
-| Edytor: klikalne breakpointy w Monaco | TODO | na razie lista numerów linii w panelu |
+| Edytor: klikalne breakpointy w Monaco | COMPLETED | gutter + `DebugPanel` |
 
 ## FAZA 9 — Code Analyzer
 
@@ -103,7 +104,7 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Reguły heurystyczne (unwrap, TODO, debug print, panic) | COMPLETED | `analyzer/mod.rs` — jawnie oznaczona jako heurystyka |
 | Uruchamianie narzędzi zewnętrznych (cargo clippy, eslint, py_compile) | COMPLETED | `analyzer/tools.rs` |
 | Panel Code Quality | COMPLETED | zakładka w dolnym panelu |
-| Pełna integracja diagnostyki w edytorze | TODO | wyniki tylko w panelu |
+| Pełna integracja diagnostyki w edytorze | COMPLETED | `core/diagnostics.rs`, markery Monaco |
 
 ## FAZA 10 — Plugin System
 
@@ -115,7 +116,7 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Instalacja manifestu z sanityzacją nazwy | COMPLETED | `plugins/loader.rs` |
 | Hooki pre-run (blokujące / nieblokujące) | COMPLETED | `plugins/hooks.rs` |
 | UI listy pluginów | COMPLETED | sekcja w ustawieniach |
-| Dynamiczna rejestracja nowych języków przez plugin | TODO | pluginy deklarują języki, brak wpięcia w `runners` |
+| Dynamiczna rejestracja nowych języków przez plugin | COMPLETED | `plugins/language.rs`, `PluginLanguageProvider`, `run_plugin` |
 
 ## FAZA 11 — Advanced UI/UX
 
@@ -125,8 +126,8 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Command Palette | COMPLETED | `ui/palette.rs`, Ctrl+P |
 | Globalne wyszukiwanie w projekcie | COMPLETED | `core/search.rs`, zakładka Szukaj |
 | Skróty klawiszowe | COMPLETED | Ctrl+P/Shift+B/Shift+A/Shift+T |
-| Dashboard wydajności | IN_PROGRESS | panel Monitor procesu + wykres benchmarku |
-| Własne skróty (konfigurowalne) | TODO | skróty są stałe w kodzie |
+| Dashboard wydajności | COMPLETED | `monitor/dashboard.rs`, zakładka Dashboard |
+| Własne skróty (konfigurowalne) | COMPLETED | `config/shortcuts.rs`, sekcja w ustawieniach |
 
 ## FAZA 12 — Raportowanie i eksport
 
@@ -142,8 +143,8 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Zadanie | Status | Uwagi |
 |---|---|---|
 | Pipeline kroków | COMPLETED | `automation/mod.rs`, zakładka Pipeline |
-| Watch mode (wykrywanie zmian) | IN_PROGRESS | `snapshot` + `changed`; brak pętli automatycznej |
-| Harmonogram | TODO | wymaga routin aplikacji |
+| Watch mode (wykrywanie zmian) | COMPLETED | `watch_once` + pętla w `AutomationPanel` (1,5 s) |
+| Harmonogram | COMPLETED | `automation/schedule.rs`, „Uruchom zaległe” w panelu |
 
 ## FAZA 14 — Advanced Performance Lab
 
@@ -159,8 +160,8 @@ niezaimplementowane — poniżej uczciwy stan każdego zadania.
 | Testy jednostkowe i integracyjne | COMPLETED | 80+ testów |
 | Wersjonowanie schematu bazy | COMPLETED | `schema_migrations` |
 | Kopie zapasowe konfiguracji | COMPLETED | `config/backup.rs`, sekcja w ustawieniach |
-| Instalatory | TODO | poza zakresem kodu |
-| Dokumentacja użytkownika | IN_PROGRESS | `ARCHITECTURE.md`, `ROADMAP.md` |
+| Instalatory | BLOCKED | wymaga podpisu kodu i środowiska CI — poza zakresem kodu |
+| Dokumentacja użytkownika | COMPLETED | `ARCHITECTURE.md`, `ROADMAP.md`, `CHANGELOG.md` |
 
 ## Znane problemy
 
