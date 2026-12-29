@@ -231,3 +231,80 @@ mod tests {
         assert_eq!(loaded.steps.len(), 1);
     }
 }
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct WatchRun {
+    pub root: String,
+    pub changed: bool,
+    pub ran: bool,
+    pub outcome: Option<PipelineOutcome>,
+    pub state: WatchState,
+}
+
+pub fn watch_interval_ms() -> u64 {
+    1_000
+}
+
+pub async fn watch_once(
+    root: &Path,
+    previous: &WatchState,
+    pipeline: &Pipeline,
+    timeout_ms: u64,
+) -> AppResult<WatchRun> {
+    let current = snapshot(root)?;
+    if !changed(previous, &current) {
+        return Ok(WatchRun {
+            root: root.to_string_lossy().to_string(),
+            changed: false,
+            ran: false,
+            outcome: None,
+            state: current,
+        });
+    }
+    let outcome = run_pipeline(pipeline, root, timeout_ms).await?;
+    Ok(WatchRun {
+        root: root.to_string_lossy().to_string(),
+        changed: true,
+        ran: true,
+        outcome: Some(outcome),
+        state: current,
+    })
+}
+
+#[cfg(test)]
+mod watch_tests {
+    use super::*;
+
+    #[test]
+    fn snapshot_detects_new_file() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        std::fs::write(dir.path().join("a.txt"), "one").expect("write");
+        let first = snapshot(dir.path()).expect("snapshot");
+        std::thread::sleep(std::time::Duration::from_millis(1100));
+        std::fs::write(dir.path().join("b.txt"), "two").expect("write");
+        let second = snapshot(dir.path()).expect("snapshot");
+        assert!(changed(&first, &second));
+    }
+
+    #[tokio::test]
+    async fn watch_once_skips_when_nothing_changed() {
+        let dir = tempfile::tempdir().expect("tempdir");
+        std::fs::write(dir.path().join("a.txt"), "one").expect("write");
+        let state = snapshot(dir.path()).expect("snapshot");
+        let pipeline = Pipeline {
+            name: "demo".into(),
+            steps: vec![PipelineStep {
+                name: "echo".into(),
+                program: "cmd".into(),
+                args: vec!["/C".into(), "echo".into(), "ok".into()],
+                continue_on_error: false,
+            }],
+        };
+        let run = watch_once(dir.path(), &state, &pipeline, 5_000)
+            .await
+            .expect("watch");
+        assert!(!run.changed);
+        assert!(!run.ran);
+        assert!(run.outcome.is_none());
+    }
+}
