@@ -18,6 +18,26 @@ pub fn capability(language: Language) -> DebugCapability {
             adapter: Some("debugpy".to_string()),
             reason: "adapter DAP debugpy (wymaga pakietu debugpy w środowisku Pythona)".to_string(),
         },
+        other if has_native_adapter(other) => {
+            let adapter = resolve_adapter(other);
+            match adapter {
+                Some(cmd) => DebugCapability {
+                    language: other.id().to_string(),
+                    supported: true,
+                    adapter: Some(cmd.program.clone()),
+                    reason: format!("adapter DAP {} gotowy", cmd.label()),
+                },
+                None => DebugCapability {
+                    language: other.id().to_string(),
+                    supported: true,
+                    adapter: Some(candidate_adapter_programs(other)[0].to_string()),
+                    reason: format!(
+                        "adapter DAP nie jest zainstalowany — wymagane narzędzie: {}",
+                        candidate_adapter_programs(other).join(" lub ")
+                    ),
+                },
+            }
+        }
         _ => DebugCapability {
             language: language.id().to_string(),
             supported: false,
@@ -104,11 +124,19 @@ mod tests {
     }
 
     #[test]
-    fn other_languages_report_missing_adapter() {
+    fn rust_uses_lldb_adapter() {
         let cap = capability(Language::Rust);
+        assert!(cap.supported);
+        assert_eq!(cap.adapter.as_deref(), Some("lldb-dap"));
+        assert!(!cap.reason.is_empty());
+    }
+
+    #[test]
+    fn ruby_reports_missing_adapter() {
+        let cap = capability(Language::Ruby);
         assert!(!cap.supported);
         assert!(cap.reason.contains("brak adaptera"));
-        assert!(debug_adapter_command(Language::Rust).is_none());
+        assert!(debug_adapter_command(Language::Ruby).is_none());
     }
 
     #[test]
