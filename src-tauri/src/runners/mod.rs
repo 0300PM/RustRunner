@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 
 use crate::core::{AppError, AppResult};
 
+pub mod provider;
+
 pub mod c;
 pub mod cpp;
 pub mod csharp;
@@ -205,13 +207,8 @@ pub fn detect_version(tool: &Path, args: &[&str]) -> Option<String> {
     text.lines().next().map(|l| l.trim().to_string())
 }
 
-pub fn toolchain_status(
-    language: Language,
-    configured: &HashMap<String, String>,
-) -> ToolchainStatus {
-    let runner = runner_for(language);
-    let tool = runner.tool();
-    let candidates: Vec<&str> = match language {
+pub fn candidate_tools(language: Language) -> Vec<&'static str> {
+    match language {
         Language::Rust => vec!["rustc"],
         Language::C => vec!["gcc", "cc", "clang"],
         Language::Cpp => vec!["g++", "clang++"],
@@ -222,7 +219,41 @@ pub fn toolchain_status(
         Language::Go => vec!["go"],
         Language::Csharp => vec!["dotnet"],
         Language::Kotlin => vec!["kotlinc", "kotlin"],
-    };
+    }
+}
+
+pub fn validate_source(language: Language, source: &Path) -> AppResult<()> {
+    if !source.exists() {
+        return Err(AppError::Other(format!(
+            "plik źródłowy nie istnieje: {}",
+            source.display()
+        )));
+    }
+    let metadata = std::fs::metadata(source).map_err(AppError::Io)?;
+    if metadata.len() == 0 {
+        return Err(AppError::Other("plik źródłowy jest pusty".into()));
+    }
+    if metadata.len() > 10 * 1024 * 1024 {
+        return Err(AppError::Other("plik źródłowy jest zbyt duży".into()));
+    }
+    let expected = language.extension();
+    match source.extension().and_then(|e| e.to_str()) {
+        Some(ext) if ext.eq_ignore_ascii_case(expected) => Ok(()),
+        Some(ext) => Err(AppError::Other(format!(
+            "rozszerzenie .{ext} nie pasuje do języka {} (oczekiwano .{expected})",
+            language.display_name()
+        ))),
+        None => Err(AppError::Other("plik nie ma rozszerzenia".into())),
+    }
+}
+
+pub fn toolchain_status(
+    language: Language,
+    configured: &HashMap<String, String>,
+) -> ToolchainStatus {
+    let runner = runner_for(language);
+    let tool = runner.tool();
+    let candidates = candidate_tools(language);
 
     let resolved = resolve_tool(language, configured, &candidates);
     match resolved {
@@ -254,18 +285,7 @@ pub fn toolchain_status(
 
 pub fn tool_for(language: Language, configured: &HashMap<String, String>) -> AppResult<PathBuf> {
     let runner = runner_for(language);
-    let candidates: Vec<&str> = match language {
-        Language::Rust => vec!["rustc"],
-        Language::C => vec!["gcc", "cc", "clang"],
-        Language::Cpp => vec!["g++", "clang++"],
-        Language::Python => vec!["python", "python3"],
-        Language::Javascript => vec!["node"],
-        Language::Typescript => vec!["tsx", "ts-node", "node"],
-        Language::Java => vec!["java"],
-        Language::Go => vec!["go"],
-        Language::Csharp => vec!["dotnet"],
-        Language::Kotlin => vec!["kotlinc", "kotlin"],
-    };
+    let candidates = candidate_tools(language);
     resolve_tool(language, configured, &candidates).ok_or_else(|| AppError::MissingToolchain {
         language: language.display_name().to_string(),
         tool: runner.tool().to_string(),
